@@ -131,7 +131,11 @@ func (r *Room) Run() {
 				player.Conn = e.Conn
 				if !r.Joinable { // we can send view only if the game has started :)
 					view := r.Game.View(player.ID)
-					if err := player.Conn.WriteJSON(view); err != nil {
+					clientview := ClientView{
+						Type: "game",
+						View: view,
+					}
+					if err := player.Conn.WriteJSON(clientview); err != nil {
 						r.disconnect(player.ID)
 						e.Result <- err
 						break
