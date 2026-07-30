@@ -56,7 +56,7 @@ type LobbyState struct {
 
 type Game interface {
 	Init(players []PlayerInfo, rng *rand.Rand)
-	Handle(playerID PlayerID, cmd Command) error
+	Handle(playerID PlayerID, cmd Command) (finished bool, err error)
 	View(playerID PlayerID) any
 	MinPlayers() int
 	MaxPlayers() int
@@ -165,11 +165,18 @@ func (r *Room) Run() {
 				continue
 			}
 
-			if err := r.Game.Handle(e.PlayerID, e.Command); err != nil {
+			finished, err := r.Game.Handle(e.PlayerID, e.Command)
+			if err != nil {
 				// TODO
 				continue
 			}
-			r.broadcastViews("game")
+			if !finished {
+				r.broadcastViews("game")
+			} else {
+				r.broadcastViews("game-over")
+				// set a timer to delete the room after a few minutes
+				// TODO
+			}
 		}
 	}
 }

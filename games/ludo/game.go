@@ -107,23 +107,23 @@ func (g *LudoGame) MinPlayers() int {
 	return 2
 }
 
-func (g *LudoGame) Handle(playerID gameserver.PlayerID, command gameserver.Command) error {
+func (g *LudoGame) Handle(playerID gameserver.PlayerID, command gameserver.Command) (bool, error) {
 
 	if g.currentPlayer() != playerID {
-		return errors.New("not your turn")
+		return false, errors.New("not your turn")
 	}
 
 	switch command.Type {
 	case CommandRoll:
-		return g.handleRoll(playerID)
+		return false, g.handleRoll(playerID) // not possible to finish on roll lol
 	case CommandMove:
 		var payload MovePayload
 		if err := json.Unmarshal(command.Payload, &payload); err != nil {
-			return err
+			return false, err
 		}
 		return g.handleMove(playerID, payload.Piece)
 	default:
-		return errors.New("unknown command")
+		return false, errors.New("unknown command")
 	}
 }
 
@@ -141,9 +141,9 @@ func (g *LudoGame) handleRoll(playerID gameserver.PlayerID) error {
 	return nil
 }
 
-func (g *LudoGame) handleMove(playerID gameserver.PlayerID, piece int) error {
+func (g *LudoGame) handleMove(playerID gameserver.PlayerID, piece int) (bool, error) {
 	if g.turnState != WaitingForMove {
-		return errors.New("not waiting for move")
+		return false, errors.New("not waiting for move")
 	}
 	legalMoves := g.legalMoves(playerID)
 	moveIsLegal := false
@@ -154,7 +154,7 @@ func (g *LudoGame) handleMove(playerID gameserver.PlayerID, piece int) error {
 		}
 	}
 	if !moveIsLegal {
-		return errors.New("illegal move")
+		return false, errors.New("illegal move")
 	}
 
 	state := g.playerStates[playerID]
@@ -172,7 +172,7 @@ func (g *LudoGame) handleMove(playerID gameserver.PlayerID, piece int) error {
 			if state.Finished == PiecesPerPlayer {
 				g.finished = append(g.finished, playerID)
 				if len(g.finished) == len(g.players)-1 {
-					// Game over ....
+					return true, nil
 				}
 			}
 		}
@@ -182,7 +182,7 @@ func (g *LudoGame) handleMove(playerID gameserver.PlayerID, piece int) error {
 
 	extraTurn := captured || g.dice == 6
 	g.advanceTurn(extraTurn)
-	return nil
+	return false, nil
 }
 
 func (g *LudoGame) legalMoves(playerID gameserver.PlayerID) []int {
