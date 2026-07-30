@@ -4,9 +4,13 @@
 
 :root {
 
-    --wood-dark: #241712;
+    /* --wood-dark: #241712;
     --wood: #3c2a1e;
-    --wood-light: #59402f;
+    --wood-light: #59402f; */
+
+    --dark-charcoal: #101010;   
+    --mid-charcoal: #1a1a1a;
+    --light-charcoal: #2a2a2a;
 
     --parchment: #f4ead9;
     --parchment-dim: rgba(244, 234, 217, 0.72);
@@ -44,7 +48,7 @@ body {
     background:
         radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.06), transparent 55%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px),
-        linear-gradient(160deg, var(--wood-dark), var(--wood) 60%, var(--wood-dark));
+        linear-gradient(160deg, var(--mid-charcoal), var(--light-charcoal) 60%, var(--mid-charcoal));
 }
 
 a { color: inherit; }
@@ -115,10 +119,15 @@ button, input { font: inherit; }
 
 .panel {
     width: min(100%, 480px);
-    background: linear-gradient(165deg, var(--wood-light), var(--wood));
+    background: linear-gradient(165deg, var(--light-charcoal), var(--mid-charcoal));
     border-radius: var(--radius-lg);
     padding: clamp(20px, 4vw, 34px);
     box-shadow: var(--shadow-deep), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: auto;
+    margin-bottom: auto;
+    display: block;
 }
 
 .panel__title {

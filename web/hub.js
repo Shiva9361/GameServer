@@ -8,10 +8,11 @@ class HubView {
 
     mount(root) {
         root.innerHTML = `
+    <div class="table">
     <header class="topbar">
         <span class="topbar__brand">
             <span class="topbar__dot"></span>
-            Game Lounge
+            PlayLoop
         </span>
     </header>
     <section class="hero">
@@ -20,11 +21,10 @@ class HubView {
         <p class="hero__subtitle">
             Choose a game...
         </p>
-        <br>
-        <br>
     </section>
 
     <section class="game-grid" id="game-grid"></section>
+    </div>
 `;
 
         const grid = root.querySelector("#game-grid");

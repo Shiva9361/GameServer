@@ -27,6 +27,13 @@ class LobbyView {
         gameBadge.textContent = "";
 
         this.root.innerHTML = `
+        <div class="table">
+        <header class="topbar">
+            <span class="topbar__brand">
+                <span class="topbar__dot"></span>
+                Lobby
+            </span>
+        </header>
         <div class="panel">
 
             <h1 class="panel__title">
@@ -44,7 +51,7 @@ class LobbyView {
             >
                 ${this.escapeHtml(label)}
             </a>
-
+        </div>
         </div>
     `;
     }
@@ -54,6 +61,13 @@ class LobbyView {
 
         this.root.innerHTML = `
 
+<div class="table">
+<header class="topbar">
+<span class="topbar__brand">
+<span class="topbar__dot"></span>
+    Lobby
+</span>
+</header>
 <div class="panel">
 
 <h1 class="panel__title">
@@ -153,6 +167,7 @@ Join Room
 
 </form>
 
+</div>
 </div>
 
 `;
@@ -302,7 +317,13 @@ ${player.ready ? "Ready" : "Not Ready"}
         const canStart = isHost && everyoneReady && view.players.length >= 2;
 
         this.root.innerHTML = `
-
+<div class="table">
+<header class="topbar">
+<span class="topbar__brand">
+<span class="topbar__dot"></span>
+    Lobby
+</span>
+</header>
 <div class="panel">
 
 <h1 class="panel__title">
@@ -384,6 +405,7 @@ Leave
 
 </div>
 
+</div>
 </div>
 
 `;
