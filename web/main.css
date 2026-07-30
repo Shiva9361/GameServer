@@ -1,12 +1,12 @@
-/* =================================================================
-   Tokens (kept in sync with room.css / games/ludo/styles.css)
-   ================================================================= */
-
 :root {
 
-    --wood-dark: #241712;
+    /* --wood-dark: #241712;
     --wood: #3c2a1e;
-    --wood-light: #59402f;
+    --wood-light: #59402f; */
+
+    --dark-charcoal: #101010;   
+    --mid-charcoal: #1a1a1a;
+    --light-charcoal: #2a2a2a;
 
     --parchment: #f4ead9;
     --parchment-dim: rgba(244, 234, 217, 0.72);
@@ -40,7 +40,7 @@ body {
     background:
         radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.06), transparent 55%),
         repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px),
-        linear-gradient(160deg, var(--wood-dark), var(--wood) 60%, var(--wood-dark));
+        linear-gradient(160deg, var(--dark-charcoal), var(--light-charcoal) 60%, var(--mid-charcoal));
 }
 
 a { color: inherit; }
@@ -52,9 +52,6 @@ button { font: inherit; }
     outline-offset: 2px;
 }
 
-/* =================================================================
-   Page frame
-   ================================================================= */
 
 .table {
     height: 100dvh;
@@ -123,10 +120,6 @@ button { font: inherit; }
     line-height: 1.5;
 }
 
-/* =================================================================
-   Game grid
-   ================================================================= */
-
 .game-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -150,7 +143,7 @@ button { font: inherit; }
     padding: 20px;
     min-height: 150px;
     text-decoration: none;
-    background: linear-gradient(165deg, var(--wood-light), var(--wood));
+    background: linear-gradient(165deg, var(--light-charcoal), var(--mid-charcoal));
     border-radius: var(--radius-lg);
     border: 2px solid transparent;
     box-shadow: var(--shadow-deep), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
@@ -207,9 +200,6 @@ a.game-card:focus-visible {
     line-height: 1.45;
 }
 
-/* =================================================================
-   Responsive
-   ================================================================= */
 
 @media (max-width: 480px) {
     .game-grid {
@@ -222,4 +212,193 @@ a.game-card:focus-visible {
         transition-duration: 0.001ms !important;
         animation-duration: 0.001ms !important;
     }
+}
+
+/*
+Adding fonts from local instead of fetching
+*/
+
+
+/* --- A. BALOO 2 Definitions --- */
+
+@font-face {
+    font-family: 'Baloo 2';
+    src: url('/fonts/Baloo2-Regular.ttf') format('truetype'); 
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Baloo 2';
+    src: url('/fonts/Baloo2-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Baloo 2';
+    src: url('/fonts/Baloo2-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Baloo 2';
+    src: url('/fonts/Baloo2-ExtraBold.ttf') format('truetype');
+    font-weight: 800; /* Use 800 for ExtraBold if needed */
+    font-style: normal;
+    font-display: swap;
+}
+
+
+/* Inter - Thin (100) */
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-Thin.ttf') format('truetype'); 
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-ThinItalic.ttf') format('truetype'); 
+    font-weight: 100;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Inter - Light (300) */
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-Light.ttf') format('truetype'); 
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-LightItalic.ttf') format('truetype'); 
+    font-weight: 300;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Inter - Regular (400) */
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-Regular.ttf') format('truetype'); 
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-Italic.ttf') format('truetype'); 
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Inter - Medium (500) */
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-Medium.ttf') format('truetype'); 
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-MediumItalic.ttf') format('truetype'); 
+    font-weight: 500;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Inter - SemiBold (600) */
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-SemiBold.ttf') format('truetype'); 
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-SemiBoldItalic.ttf') format('truetype'); 
+    font-weight: 600;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Inter - Bold (700) */
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-Bold.ttf') format('truetype'); 
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-BoldItalic.ttf') format('truetype'); 
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Inter - ExtraBold (800) */
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-ExtraBold.ttf') format('truetype'); 
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Inter';
+    src: url('/fonts/Inter_18pt-ExtraBoldItalic.ttf') format('truetype'); 
+    font-weight: 800;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('/fonts/JetBrainsMono-Thin.ttf') format('truetype'); 
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('/fonts/JetBrainsMono-Regular.ttf') format('truetype'); 
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('/fonts/JetBrainsMono-Medium.ttf') format('truetype'); 
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('/fonts/JetBrainsMono-SemiBold.ttf') format('truetype'); 
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('/fonts/JetBrainsMono-Bold.ttf') format('truetype'); 
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
 }
