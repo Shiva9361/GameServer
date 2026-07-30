@@ -19,16 +19,19 @@ class App {
     }
 
     async start() {
-
         this.games = await this.api.listGames();
 
         this.session = this.loadSession();
-        
+
         if (this.session) {
-            await this.showGame({id: this.session.gameID}, null);
-            this.connect(this.session.roomID, this.session.playerID)
-        }
-        else {
+            if (!this.session.started) {
+                this.showLobby(this.games.find((g) => g.id === this.session.gameID));
+            } else {
+                await this.showGame({ id: this.session.gameID }, null);
+            }
+
+            this.connect(this.session.roomID, this.session.playerID);
+        } else {
             this.showHub();
         }
     }
@@ -55,16 +58,15 @@ class App {
         this.show(new module.GameView(this, view));
     }
 
-    connect(roomID, playerID) {
+    async connect(roomID, playerID) {
         if (this.socket) this.socket.close();
-
-        this.socket = this.api.connect(roomID, playerID, (msg) =>
-            this.handle(msg),
-        );
-        if (!this.socket) {
-            // The room is no longer valid so clear stuff
+        try {
+            this.socket = await this.api.connect(roomID, playerID, (msg) =>
+                this.handle(msg),
+            );
+        } catch (err) {
             this.clearSession();
-            this.showHub(); 
+            this.showHub();
         }
     }
 
@@ -75,6 +77,8 @@ class App {
                 break;
 
             case "start":
+                this.session.started = true;
+                this.saveSession(this.session);
                 this.showGame(this.current.game, view.view);
                 break;
             case "game":
@@ -84,7 +88,6 @@ class App {
     }
 
     send(message) {
-        console.log("Sending message:", message);
         this.socket.send(JSON.stringify(message));
     }
 
@@ -113,19 +116,24 @@ class App {
             roomID: RoomID,
             playerID: PlayerID,
             nickname,
+            started: false,
         });
 
         this.connect(RoomID, PlayerID, nickname);
     }
 
     async joinRoom(gameID, roomID, nickname) {
-        const { playerID: PlayerID } = await this.api.joinRoom(roomID, nickname);
+        const { playerID: PlayerID } = await this.api.joinRoom(
+            roomID,
+            nickname,
+        );
 
         this.saveSession({
             gameID,
             roomID: roomID,
             playerID: PlayerID,
             nickname,
+            started: false,
         });
 
         this.connect(roomID, PlayerID, nickname);
@@ -134,11 +142,8 @@ class App {
     destroy() {
         this.current?.destroy?.();
         this.current = null;
-
-        if (this.socket) {
-            this.socket.close();
-            this.socket = null;
-        }
+        this.socket?.close();
+        this.socket = null;
     }
 }
 

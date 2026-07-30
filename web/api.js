@@ -33,15 +33,24 @@ async function joinRoom(roomID, nickname) {
 }
 
 function connect(roomID, playerID, onView) {
-    const ws = new WebSocket(
-        `ws://${location.host}/ws?room=${roomID}&player=${playerID}`,
-    );
 
-    ws.onmessage = (event) => {
-        onView(JSON.parse(event.data));
-    };
+    return new Promise((resolve, reject) => {
+        const ws = new WebSocket(
+            `ws://${location.host}/ws?room=${roomID}&player=${playerID}`,
+        );
 
-    return ws;
+        ws.onopen = () => {
+            resolve(ws);
+        };
+
+        ws.onerror = (err) => {
+            reject(err);
+        };
+
+        ws.onmessage = (event) => {
+            onView(JSON.parse(event.data));
+        };
+    });
 }
 
 function listGames() {
