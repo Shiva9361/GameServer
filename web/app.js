@@ -148,6 +148,13 @@ class App {
         await this.connect(roomID, PlayerID, nickname);
     }
 
+    leaveGame() {
+        this.socket?.close();
+        this.socket = null;
+        this.clearSession();
+        this.showHub();
+    }
+
     destroy() {
         this.current?.destroy?.();
         this.current = null;
