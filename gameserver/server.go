@@ -10,6 +10,10 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+type CreateRoomRequest struct {
+	Game string `json:"game"`
+}
+
 type CreateRoomResponse struct {
 	RoomID   RoomID   `json:"roomID"`
 	PlayerID PlayerID `json:"playerID"`
@@ -63,6 +67,17 @@ func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 }
 
 func (s *Server) CreateRoom(w http.ResponseWriter, r *http.Request) {
+	var req CreateRoomRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+	game, exists := s.Games[req.Game]
+	if !exists {
+		http.Error(w, "Unknown game", http.StatusBadRequest)
+		return
+	}
+
 	// Unique player and room ID
 	playerID := PlayerID(uuid.New().String())
 	playerNickname := r.URL.Query().Get("nickname")
@@ -81,7 +96,8 @@ func (s *Server) CreateRoom(w http.ResponseWriter, r *http.Request) {
 				Host:     playerID,
 				Joinable: true,
 				events:   make(chan RoomEvent, 32),
-				Game:     s.Games["ludo"].gameFactory(),
+				GameID:   game.details.ID,
+				Game:     game.gameFactory(),
 			}
 			s.Manager.Rooms[roomID] = room
 			s.Manager.Unlock()
@@ -90,8 +106,8 @@ func (s *Server) CreateRoom(w http.ResponseWriter, r *http.Request) {
 
 			room.events <- JoinEvent{Player: player}
 
-			w.WriteHeader(http.StatusOK)
 			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
 			json.NewEncoder(w).Encode(CreateRoomResponse{
 				RoomID:   room.ID,
 				PlayerID: player.ID,
@@ -118,6 +134,11 @@ func (s *Server) JoinRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if gameID := r.URL.Query().Get("game"); gameID != "" && gameID != room.GameID {
+		http.Error(w, "This room is playing "+s.Games[room.GameID].details.Name, http.StatusConflict)
+		return
+	}
+
 	playerID := PlayerID(uuid.New().String())
 	playerNickname := r.URL.Query().Get("nickname")
 	player := &Player{
@@ -127,8 +148,8 @@ func (s *Server) JoinRoom(w http.ResponseWriter, r *http.Request) {
 
 	room.events <- JoinEvent{Player: player}
 
-	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(JoinRoomResponse{
 		PlayerID: player.ID,
 	})

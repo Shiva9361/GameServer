@@ -19,9 +19,9 @@ async function createRoom(game, nickname) {
     return await res.json();
 }
 
-async function joinRoom(roomID, nickname) {
+async function joinRoom(roomID, nickname, game) {
     const res = await fetch(
-        `/api/rooms/${roomID}?nickname=${encodeURIComponent(nickname)}`,
+        `/api/rooms/${roomID}?nickname=${encodeURIComponent(nickname)}&game=${encodeURIComponent(game)}`,
         {
             method: "POST",
         },

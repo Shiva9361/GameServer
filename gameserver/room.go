@@ -90,6 +90,7 @@ type Room struct {
 	Players  map[PlayerID]*Player // UUID to Player mapping so that we don't drop players when they disconnect and reconnect
 	Host     PlayerID
 	RNG      *rand.Rand
+	GameID   string
 	Game     Game
 	Joinable bool
 	events   chan RoomEvent

@@ -132,6 +132,7 @@ class App {
         const { playerID: PlayerID } = await this.api.joinRoom(
             roomID,
             nickname,
+            gameID,
         );
 
         this.saveSession({
