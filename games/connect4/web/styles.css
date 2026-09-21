@@ -121,6 +121,8 @@ button {
     display: flex;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(230, 193, 101, 0.5) transparent;
 }
 
 .c4 {
