@@ -34,6 +34,8 @@ class HubView {
 
             card.className = "game-card";
 
+            card.style.setProperty("--accent", game.accent);
+
             card.innerHTML = `
             <h2 class="game-card__name">${game.name}</h2>
             <p class="game-card__tagline">${game.tagline}</p>
