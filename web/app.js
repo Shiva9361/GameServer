@@ -16,6 +16,7 @@ class App {
         this.games = [];
 
         this.session = null;
+        this.messageQueue = Promise.resolve();
     }
 
     async start() {
@@ -62,7 +63,9 @@ class App {
         if (this.socket) this.socket.close();
         try {
             this.socket = await this.api.connect(roomID, playerID, (msg) =>
-                this.handle(msg),
+                this.messageQueue.then(() => this.handle(msg)).catch((err) => {
+                    console.error("Error handling message:", err);
+                })
             );
         } catch (err) {
             this.clearSession();
@@ -70,16 +73,17 @@ class App {
         }
     }
 
-    handle(view) {
+    async handle(view) {
         switch (view.type) {
             case "lobby":
                 this.current.render(view);
                 break;
 
             case "start":
+                if (!this.session) return;
                 this.session.started = true;
                 this.saveSession(this.session);
-                this.showGame(this.current.game, view.view);
+                await this.showGame(this.current.game, view.view);
                 break;
             case "game":
                 this.current.handleMessage(view);
@@ -100,10 +104,12 @@ class App {
     }
 
     saveSession(session) {
+        this.session = session;
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
     }
 
     clearSession() {
+        this.session = null;
         sessionStorage.removeItem(SESSION_KEY);
     }
 
@@ -119,7 +125,7 @@ class App {
             started: false,
         });
 
-        this.connect(RoomID, PlayerID, nickname);
+        await this.connect(RoomID, PlayerID, nickname);
     }
 
     async joinRoom(gameID, roomID, nickname) {
@@ -136,7 +142,7 @@ class App {
             started: false,
         });
 
-        this.connect(roomID, PlayerID, nickname);
+        await this.connect(roomID, PlayerID, nickname);
     }
 
     destroy() {

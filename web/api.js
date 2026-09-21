@@ -35,8 +35,11 @@ async function joinRoom(roomID, nickname) {
 function connect(roomID, playerID, onView) {
 
     return new Promise((resolve, reject) => {
+
+        const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+
         const ws = new WebSocket(
-            `ws://${location.host}/ws?room=${roomID}&player=${playerID}`,
+            `${protocol}//${location.host}/ws?room=${roomID}&player=${playerID}`,
         );
 
         ws.onopen = () => {

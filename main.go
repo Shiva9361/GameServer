@@ -44,7 +44,7 @@ func main() {
 
 	port := os.Getenv("SERVER_PORT")
 	if port == "" {
-		port = "8070" // have other stuff running on 8080 so 8070 it is
+		port = "8080" // have other stuff running on 8080 so 8070 it is
 	}
 
 	log.Println("Listening on :" + port)
