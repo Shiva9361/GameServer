@@ -93,6 +93,7 @@ type Room struct {
 	GameID   string
 	Game     Game
 	Joinable bool
+	over     bool
 	events   chan RoomEvent
 }
 
@@ -162,18 +163,19 @@ func (r *Room) Run() {
 				continue
 			}
 
-			if r.Joinable {
+			if r.Joinable || r.over {
 				continue
 			}
 
 			finished, err := r.Game.Handle(e.PlayerID, e.Command)
 			if err != nil {
-				// TODO
+				r.sendError(e.PlayerID, err)
 				continue
 			}
 			if !finished {
 				r.broadcastViews("game")
 			} else {
+				r.over = true
 				r.broadcastViews("game-over")
 				// set a timer to delete the room after a few minutes
 				// TODO
@@ -209,6 +211,22 @@ func (r *Room) broadcastViews(Type string) {
 			player.Conn.Close()
 			player.Conn = nil
 		}
+	}
+}
+
+// sendError tells only the player who sent a rejected command why it was rejected
+func (r *Room) sendError(playerID PlayerID, cause error) {
+	player, exists := r.Players[playerID]
+	if !exists || player.Conn == nil {
+		return
+	}
+	response := ClientView{
+		Type: "error",
+		View: cause.Error(),
+	}
+	if err := player.Conn.WriteJSON(response); err != nil {
+		player.Conn.Close()
+		player.Conn = nil
 	}
 }
 

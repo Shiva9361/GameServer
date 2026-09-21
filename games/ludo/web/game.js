@@ -67,7 +67,7 @@ export class GameView {
 
     handleMessage(message) {
 
-        if (message.type === "game") {
+        if (message.type === "game" || message.type === "game-over") {
             this.renderer.render(message.view);
         }
     }

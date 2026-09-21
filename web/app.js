@@ -86,6 +86,8 @@ class App {
                 await this.showGame(this.current.game, view.view);
                 break;
             case "game":
+            case "game-over":
+            case "error":
                 this.current.handleMessage(view);
                 break;
         }
