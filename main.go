@@ -9,6 +9,7 @@ import (
 
 	"github.com/Shiva9361/GameServer/games/connect4"
 	"github.com/Shiva9361/GameServer/games/ludo"
+	"github.com/Shiva9361/GameServer/games/uno"
 	"github.com/Shiva9361/GameServer/gameserver"
 )
 
@@ -29,6 +30,12 @@ func main() {
 		connect4.Metadata,
 		func() gameserver.Game {
 			return connect4.NewGame()
+		})
+
+	server.RegisterGame(
+		uno.Metadata,
+		func() gameserver.Game {
+			return uno.NewGame()
 		})
 
 	mux := http.NewServeMux()
