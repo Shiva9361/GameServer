@@ -3,30 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PlayLoop</title>
-
+<meta name="description" content="Open a room, share the code and play board and card games in the browser">
+<meta name="theme-color" content="#161513">
+<title>Playloop</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+// a script or stylesheet that got lost on the way would leave an empty page, this has to work without any of them
+addEventListener("error", function (event) {
+    if (!/^(SCRIPT|LINK)$/.test(event.target.tagName)) return;
+    function show() { document.getElementById("load-error").hidden = false; }
+    document.readyState === "loading" ? addEventListener("DOMContentLoaded", show) : show();
+}, true);
+</script>
 <link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="game.css">
 </head>
 <body>
 
-<div class="table">
+<div id="banner" class="banner" role="status" hidden></div>
 
-    <!-- <section class="hero">
-        <p class="hero__eyebrow">Pick a table</p>
-        <h1 class="hero__title">What are we playing tonight?</h1>
-        <p class="hero__subtitle">Choose a game, then create or join a lobby with friends. The host starts the game once everyone's in.</p>
-    </section>
-
-    <section class="game-grid" id="game-grid" aria-label="Available games">
-        <p class="hub-status">Loading games...</p>
-    </section> -->
-    <main id="app-root">
-
-    </main>
-
+<div id="load-error" class="banner" role="alert" hidden>
+<span>The page did not load completely</span>
+<button class="btn btn--small" onclick="location.reload()">Reload</button>
 </div>
-<script type="module" src="main.js"></script>
 
+<main id="app-root"></main>
+
+<div id="toast" class="toast" role="status"></div>
+
+<noscript>Playloop needs JavaScript</noscript>
+
+<script type="module" src="main.js"></script>
 
 </body>
 </html>

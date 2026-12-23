@@ -1,405 +1,260 @@
+/* Tokens and everything that is on every page. The look is a games cupboard at home: dark wood tones kept almost grey,
+   card stock for text, brass for the one thing to press. Colour belongs to the box covers and the boards. */
+
+@font-face { font-family: "Baloo 2"; src: url("fonts/Baloo2-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Baloo 2"; src: url("fonts/Baloo2-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter_18pt-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter_18pt-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/Inter_18pt-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+
 :root {
+    color-scheme: dark;
 
-    /* --wood-dark: #241712;
-    --wood: #3c2a1e;
-    --wood-light: #59402f; */
+    --deep: #12110f;
+    --page: #161513;
+    --card: #1e1c19;
+    --raised: #292622;
+    --raised-hover: #332f2a;
+    --line: rgba(239, 233, 222, 0.1);
 
-    --dark-charcoal: #101010;   
-    --mid-charcoal: #1a1a1a;
-    --light-charcoal: #2a2a2a;
+    --text: #efe9de;
+    --text-2: #b3ac9f;
+    --text-3: #938c80;
 
-    --parchment: #f4ead9;
-    --parchment-dim: rgba(244, 234, 217, 0.72);
-    --parchment-faint: rgba(244, 234, 217, 0.45);
-    --ink: #241a12;
+    --brass: #e0b04c;
+    --brass-hover: #eabf66;
+    --on-brass: #201a10;
 
-    --brass: #cda249;
-    --brass-bright: #e6c165;
+    --ivory: #f0e6d2;
+    --ivory-edge: #cbbd9f;
+    --ink: #2a231a;
 
-    --radius-lg: 22px;
-    --radius-md: 14px;
+    --red: #cf4f3c;
+    --green: #4f9457;
+    --yellow: #e5b43f;
+    --blue: #4a82c4;
 
-    --shadow-deep: 0 20px 45px rgba(0, 0, 0, 0.45);
-    --shadow-soft: 0 10px 22px rgba(0, 0, 0, 0.35);
+    --bad: #ec7a6b;
 
     --font-display: "Baloo 2", system-ui, sans-serif;
     --font-body: "Inter", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
 
+    --radius-s: 8px;
+    --radius-m: 12px;
+    --radius-l: 16px;
+
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body { height: 100%; }
+[hidden] { display: none !important; }
 
 body {
     margin: 0;
-    font-family: var(--font-body);
-    color: var(--parchment);
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--text);
+    font: 400 15px/22px var(--font-body);
     -webkit-font-smoothing: antialiased;
-    background:
-        radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.06), transparent 55%),
-        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px),
-        linear-gradient(160deg, var(--dark-charcoal), var(--light-charcoal) 60%, var(--mid-charcoal));
+    -webkit-tap-highlight-color: transparent;
 }
 
-a { color: inherit; }
+h1, h2, p, ul, ol { margin: 0; padding: 0; }
 
-button { font: inherit; }
+ul, ol { list-style: none; }
 
-:focus-visible {
-    outline: 2px solid var(--brass-bright);
-    outline-offset: 2px;
-}
+img, svg { display: block; }
 
+button, input { font: inherit; color: inherit; }
 
-.table {
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(16px, 3vw, 30px);
-    padding: clamp(12px, 3vw, 28px);
-    overflow: hidden;
+button { cursor: pointer; touch-action: manipulation; }
+
+button:disabled { cursor: default; }
+
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
 }
 
 .topbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 16px;
+    height: 64px;
 }
 
-.topbar__brand {
+.wordmark {
     display: flex;
     align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(20px, 3vw, 26px);
-    letter-spacing: 0.02em;
-    color: var(--parchment);
+    gap: 8px;
+    font: 600 20px/1 var(--font-display);
 }
 
-.topbar__dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, var(--brass-bright), var(--brass) 70%);
-    box-shadow: 0 0 10px rgba(230, 193, 101, 0.6);
+/* --- buttons --- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--raised);
+    font-weight: 500;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 
-/* =================================================================
-   Hero
-   ================================================================= */
+@media (hover: hover) { .btn:hover:not(:disabled) { background: var(--raised-hover); } }
 
-.hero {
-    max-width: 640px;
+.btn:active:not(:disabled) { transform: scale(0.98); }
+
+.btn:disabled { opacity: 0.5; }
+
+.btn--primary { background: var(--brass); border-color: transparent; color: var(--on-brass); }
+
+@media (hover: hover) { .btn--primary:hover:not(:disabled) { background: var(--brass-hover); } }
+
+.btn--quiet { background: transparent; border-color: transparent; color: var(--text-2); }
+
+@media (hover: hover) { .btn--quiet:hover:not(:disabled) { background: var(--raised); color: var(--text); } }
+
+.btn--small { min-height: 36px; padding: 4px 12px; border-radius: var(--radius-s); font-size: 14px; }
+
+.btn--wide { width: 100%; }
+
+.btn--armed { background: transparent; border-color: var(--bad); color: var(--bad); }
+
+@media (hover: hover) { .btn--armed:hover:not(:disabled) { background: transparent; border-color: var(--bad); color: var(--bad); } }
+
+/* --- messages --- */
+
+.banner {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 48px;
+    padding: 4px 16px;
+    background: var(--ivory);
+    color: var(--ink);
+    font-weight: 500;
 }
 
-.hero__eyebrow {
-    margin: 0 0 6px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--brass-bright);
-}
+.banner .btn { background: var(--ink); color: var(--ivory); }
 
-.hero__title {
-    margin: 0 0 10px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(28px, 5vw, 42px);
-    line-height: 1.05;
-}
-
-.hero__subtitle {
-    margin: 0;
-    color: var(--parchment-dim);
-    font-size: clamp(14px, 2vw, 16px);
-    line-height: 1.5;
-}
-
-.game-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 18px;
-}
-
-.hub-status {
-    color: var(--parchment-dim);
-    font-size: 14px;
-}
-
-.hub-status--error {
-    color: #e6a3a3;
-}
-
-.game-card {
-    --accent: var(--brass);
-
-    position: relative;
-    display: block;
-    padding: 20px;
-    min-height: 150px;
-    text-decoration: none;
-    background: linear-gradient(165deg, var(--light-charcoal), var(--mid-charcoal));
-    border-radius: var(--radius-lg);
-    border: 2px solid transparent;
-    box-shadow: var(--shadow-deep), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.game-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(165deg, var(--accent), transparent 55%);
-    opacity: 0.16;
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 40;
+    max-width: calc(100vw - 32px);
+    padding: 12px 20px;
+    border-radius: 10px;
+    background: var(--ivory);
+    color: var(--ink);
+    font-weight: 500;
+    opacity: 0;
+    transform: translate(-50%, 8px);
     pointer-events: none;
+    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
-a.game-card:hover,
-a.game-card:focus-visible {
-    transform: translateY(-3px);
-    border-color: var(--accent);
-    box-shadow: var(--shadow-deep), 0 0 0 1px var(--accent);
+.toast--visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* --- room code tiles --- */
+
+.tiles { display: inline-flex; gap: 4px; }
+
+.tile {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 28px;
+    border-radius: 4px;
+    background: var(--ivory);
+    box-shadow: inset 0 -3px 0 var(--ivory-edge);
+    color: var(--ink);
+    font: 600 16px/1 var(--font-display);
+    padding-bottom: 2px;
 }
 
-.game-card--soon {
-    cursor: default;
-    opacity: 0.62;
-    filter: grayscale(0.25);
+/* --- hub --- */
+
+.hero { padding: 40px 0; max-width: 640px; }
+
+.hero__title { font: 500 clamp(36px, 6vw, 56px)/1.05 var(--font-display); letter-spacing: -0.02em; }
+
+.hero__subtitle { margin-top: 12px; color: var(--text-2); font-size: 18px; line-height: 28px; }
+
+.shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 24px;
 }
 
-.game-card__badge {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--brass-bright);
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(230, 193, 101, 0.3);
-    padding: 4px 10px;
-    border-radius: 999px;
+.box {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-l);
+    background: var(--card);
+    text-align: left;
+    overflow: hidden;
+    transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 
-.game-card__name {
-    margin: 14px 0 6px;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 22px;
+@media (hover: hover) { .box:hover:not(:disabled) { background: var(--raised); } }
+
+.box:active:not(:disabled) { transform: scale(0.99); }
+
+.box__cover { width: 100%; height: auto; }
+
+.box__label {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 16px 20px 20px;
 }
 
-.game-card__tagline {
-    margin: 0;
-    font-size: 13px;
-    color: var(--parchment-dim);
-    line-height: 1.45;
-}
+.box__name { font: 600 22px/28px var(--font-display); }
 
+.box__players { color: var(--text-3); font-size: 13px; }
 
-@media (max-width: 480px) {
-    .game-grid {
-        grid-template-columns: 1fr;
-    }
+.box__tagline { grid-column: 1 / -1; color: var(--text-2); }
+
+@media (max-width: 720px) {
+    .page { padding: 0 16px 40px; }
+
+    .topbar { height: 56px; gap: 12px; }
+
+    .hero { padding: 24px 0; }
+
+    .hero__subtitle { font-size: 16px; line-height: 24px; }
+
+    /* two boxes next to each other, nine full width covers would be a long scroll */
+    .shelf { grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .box__label { grid-template-columns: 1fr; padding: 12px; }
+
+    .box__name { font-size: 18px; line-height: 24px; }
+
+    .box__tagline { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
-        transition-duration: 0.001ms !important;
-        animation-duration: 0.001ms !important;
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
-}
-
-/*
-Adding fonts from local instead of fetching
-*/
-
-
-/* --- A. BALOO 2 Definitions --- */
-
-@font-face {
-    font-family: 'Baloo 2';
-    src: url('/fonts/Baloo2-Regular.ttf') format('truetype'); 
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Baloo 2';
-    src: url('/fonts/Baloo2-SemiBold.ttf') format('truetype');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Baloo 2';
-    src: url('/fonts/Baloo2-Bold.ttf') format('truetype');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Baloo 2';
-    src: url('/fonts/Baloo2-ExtraBold.ttf') format('truetype');
-    font-weight: 800; /* Use 800 for ExtraBold if needed */
-    font-style: normal;
-    font-display: swap;
-}
-
-
-/* Inter - Thin (100) */
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-Thin.ttf') format('truetype'); 
-    font-weight: 100;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-ThinItalic.ttf') format('truetype'); 
-    font-weight: 100;
-    font-style: italic;
-    font-display: swap;
-}
-
-/* Inter - Light (300) */
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-Light.ttf') format('truetype'); 
-    font-weight: 300;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-LightItalic.ttf') format('truetype'); 
-    font-weight: 300;
-    font-style: italic;
-    font-display: swap;
-}
-
-/* Inter - Regular (400) */
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-Regular.ttf') format('truetype'); 
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-Italic.ttf') format('truetype'); 
-    font-weight: 400;
-    font-style: italic;
-    font-display: swap;
-}
-
-/* Inter - Medium (500) */
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-Medium.ttf') format('truetype'); 
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-MediumItalic.ttf') format('truetype'); 
-    font-weight: 500;
-    font-style: italic;
-    font-display: swap;
-}
-
-/* Inter - SemiBold (600) */
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-SemiBold.ttf') format('truetype'); 
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-SemiBoldItalic.ttf') format('truetype'); 
-    font-weight: 600;
-    font-style: italic;
-    font-display: swap;
-}
-
-/* Inter - Bold (700) */
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-Bold.ttf') format('truetype'); 
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-BoldItalic.ttf') format('truetype'); 
-    font-weight: 700;
-    font-style: italic;
-    font-display: swap;
-}
-
-/* Inter - ExtraBold (800) */
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-ExtraBold.ttf') format('truetype'); 
-    font-weight: 800;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/Inter_18pt-ExtraBoldItalic.ttf') format('truetype'); 
-    font-weight: 800;
-    font-style: italic;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'JetBrains Mono';
-    src: url('/fonts/JetBrainsMono-Thin.ttf') format('truetype'); 
-    font-weight: 100;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'JetBrains Mono';
-    src: url('/fonts/JetBrainsMono-Regular.ttf') format('truetype'); 
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'JetBrains Mono';
-    src: url('/fonts/JetBrainsMono-Medium.ttf') format('truetype'); 
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'JetBrains Mono';
-    src: url('/fonts/JetBrainsMono-SemiBold.ttf') format('truetype'); 
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'JetBrains Mono';
-    src: url('/fonts/JetBrainsMono-Bold.ttf') format('truetype'); 
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
 }

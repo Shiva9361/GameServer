@@ -1,5 +1,15 @@
 // hub.js
 
+import { h } from "./dom.js";
+
+export function playerCount({ minPlayers, maxPlayers }) {
+    return minPlayers === maxPlayers ? `${minPlayers} players` : `${minPlayers} to ${maxPlayers} players`;
+}
+
+export function wordmark() {
+    return h("span", { class: "wordmark" }, h("img", { src: "icon.svg", alt: "", width: 28, height: 28 }), "Playloop");
+}
+
 class HubView {
     constructor(app, games) {
         this.games = games;
@@ -7,49 +17,40 @@ class HubView {
     }
 
     mount(root) {
-        root.innerHTML = `
-    <div class="table">
-    <header class="topbar">
-        <span class="topbar__brand">
-            <span class="topbar__dot"></span>
-            PlayLoop
-        </span>
-    </header>
-    <section class="hero">
-        <p class="hero__eyebrow">Pick a table</p>
-        <h1 class="hero__title">What are we playing tonight?</h1>
-        <p class="hero__subtitle">
-            Choose a game...
-        </p>
-    </section>
-
-    <section class="game-grid" id="game-grid"></section>
-    </div>
-`;
-
-        const grid = root.querySelector("#game-grid");
-
-        for (const game of this.games) {
-            const card = document.createElement("a");
-
-            card.className = "game-card";
-
-            card.style.setProperty("--accent", game.accent);
-
-            card.innerHTML = `
-            <h2 class="game-card__name">${game.name}</h2>
-            <p class="game-card__tagline">${game.tagline}</p>
-            `;
-
-            card.onclick = () => {
-                this.app.showLobby(game);
-            };
-
-            grid.appendChild(card);
-        }
+        root.replaceChildren(
+            h(
+                "div",
+                { class: "page" },
+                h("header", { class: "topbar" }, wordmark()),
+                h(
+                    "section",
+                    { class: "hero" },
+                    h("h1", { class: "hero__title" }, "What are we playing tonight?"),
+                    h("p", { class: "hero__subtitle" }, "Pick a game, open a room and read the code out to your friends"),
+                ),
+                h(
+                    "section",
+                    { class: "shelf", "aria-label": "Games" },
+                    this.games.map((game) => this.box(game)),
+                ),
+            ),
+        );
     }
 
-    destroy() {}
+    box(game) {
+        return h(
+            "button",
+            { class: "box", "data-game": game.id, disabled: game.comingSoon, onclick: () => this.app.showLobby(game) },
+            h("img", { class: "box__cover", src: `games/${game.id}/web/cover.svg`, alt: "", width: 400, height: 280 }),
+            h(
+                "span",
+                { class: "box__label" },
+                h("span", { class: "box__name" }, game.name),
+                h("span", { class: "box__players" }, game.comingSoon ? "Coming soon" : playerCount(game)),
+                h("span", { class: "box__tagline" }, game.tagline),
+            ),
+        );
+    }
 }
 
 export { HubView };
