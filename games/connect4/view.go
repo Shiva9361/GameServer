@@ -46,6 +46,9 @@ func (g *Connect4Game) View(playerID gameserver.PlayerID) any {
 		if g.winner >= 0 {
 			view.Winner = g.players[g.winner].Nickname
 			view.Reason = "connect4"
+			if g.forfeit {
+				view.Reason = "forfeit"
+			}
 		} else {
 			view.Reason = "draw"
 		}

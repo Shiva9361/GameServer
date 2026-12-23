@@ -16,11 +16,11 @@ var (
 	Metadata gameserver.GameMetadata = gameserver.GameMetadata{
 		ID:         "connect4",
 		Name:       "Connect 4",
-		Tagline:    "Drop discs, connect four - 2 players",
+		Tagline:    "Drop discs and line up four",
 		ComingSoon: false,
 		MinPlayers: 2,
 		MaxPlayers: 2,
-		Accent:     "#1976D2",
+		Accent:     "#4f86c6",
 	}
 )
 
@@ -44,6 +44,8 @@ type Connect4Game struct {
 	winner       int // seat of the winner, -1 when there is none
 	winningCells [][2]int
 
+	forfeit bool // the loser left
+
 	over bool
 }
 
@@ -62,6 +64,7 @@ func (g *Connect4Game) Init(players []gameserver.PlayerInfo, rng *rand.Rand) {
 	g.hasLast = false
 	g.winner = -1
 	g.winningCells = nil
+	g.forfeit = false
 	g.over = false
 }
 
@@ -92,6 +95,18 @@ func (g *Connect4Game) Handle(playerID gameserver.PlayerID, command gameserver.C
 	default:
 		return false, errors.New("unknown command")
 	}
+}
+
+// Leave gives the game to the other player
+func (g *Connect4Game) Leave(playerID gameserver.PlayerID) bool {
+	seat, seated := g.playerIndex[playerID]
+	if !seated || g.over {
+		return g.over
+	}
+	g.winner = 1 - seat
+	g.forfeit = true
+	g.over = true
+	return true
 }
 
 func (g *Connect4Game) handleDrop(col int) (bool, error) {
