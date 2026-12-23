@@ -1,69 +1,23 @@
-import {Renderer} from "./renderer.js";
+import { GameShell } from "../../../game-shell.js";
+import { h } from "../../../dom.js";
+import { Board, COLOURS } from "./renderer.js";
 
-export class GameView {
+export class GameView extends GameShell {
+    reasons = { connect4: "Four in a row", draw: "The board is full" };
 
-    constructor(app,view) {
-        this.app = app;
-        this.root = null;
-        this.renderer = null;
-        this.view = view;
+    setup(stage) {
+        this.board = new Board(stage, (column) => this.send("drop", { column }));
     }
 
-    mount(root) {
-
-        this.root = root;
-
-        var session = this.app.loadSession();
-
-        root.innerHTML = `
-        <link rel="stylesheet" href="games/connect4/web/styles.css">
-            <div class="table">
-
-                <header class="topbar">
-
-                    <div class="topbar__brand">
-                        <span class="topbar__dot"></span>
-                        Connect 4
-                    </div>
-
-                    <div class="topbar__meta">
-                        <span class="topbar__room" id="room-code">Room ${session.roomID || "------"}</span>
-                    </div>
-
-                </header>
-
-                <main id="game-root" class="app-shell"></main>
-
-            </div>
-        `;
-
-        const gameRoot = root.querySelector("#game-root");
-
-        this.renderer = new Renderer(
-            gameRoot,
-            command => this.app.send(command),
-            {
-                localPlayer: session.nickname,
-                onLeave: () => this.app.leaveGame(),
-            }
-        );
-
-        if (this.view) {
-            this.renderer.render(this.view);
-        }
+    draw(view, previous) {
+        this.board.render(view, previous, this.seat(view));
     }
 
-    destroy() {
-        this.root.innerHTML = "";
+    marker(player) {
+        return h("span", { class: `c4-disc c4-disc--${COLOURS[player.seat]} c4-disc--marker` });
     }
 
-    handleMessage(message) {
-
-        // a reconnect after the game ended replays a "game" message, so the result is read from the view
-        if (message.type === "game" || message.type === "game-over") {
-            this.renderer.render(message.view);
-        } else if (message.type === "error") {
-            this.renderer.showError(message.view);
-        }
+    status(view) {
+        return this.myTurn(view) ? "Your turn, pick a column" : this.waiting(view);
     }
 }
