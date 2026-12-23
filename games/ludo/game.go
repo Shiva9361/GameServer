@@ -17,11 +17,11 @@ var (
 	Metadata gameserver.GameMetadata = gameserver.GameMetadata{
 		ID:         "ludo",
 		Name:       "Ludo",
-		Tagline:    "Classic board game for 2-4 players",
+		Tagline:    "Race four pieces home",
 		ComingSoon: false,
 		MinPlayers: 2,
 		MaxPlayers: 4,
-		Accent:     "#FF0000",
+		Accent:     "#d3a53c",
 	}
 )
 
@@ -52,6 +52,7 @@ type Piece struct {
 type PlayerState struct {
 	Pieces   [4]Piece
 	Finished int
+	Left     bool // out of the game, their turn is skipped
 }
 
 type LudoGame struct {
@@ -69,7 +70,9 @@ type LudoGame struct {
 
 	playerStates map[gameserver.PlayerID]*PlayerState
 
-	finished []gameserver.PlayerID
+	finished []gameserver.PlayerID // in the order they got all pieces home
+
+	over bool
 }
 
 func NewGame() *LudoGame {
@@ -97,6 +100,7 @@ func (g *LudoGame) Init(players []gameserver.PlayerInfo, rng *rand.Rand) {
 		g.playerIndex[player.ID] = i
 	}
 	g.finished = []gameserver.PlayerID{}
+	g.over = false
 }
 
 func (g *LudoGame) MaxPlayers() int {
@@ -108,6 +112,10 @@ func (g *LudoGame) MinPlayers() int {
 }
 
 func (g *LudoGame) Handle(playerID gameserver.PlayerID, command gameserver.Command) (bool, error) {
+
+	if g.over {
+		return false, errors.New("game is over")
+	}
 
 	if g.currentPlayer() != playerID {
 		return false, errors.New("not your turn")
@@ -171,7 +179,8 @@ func (g *LudoGame) handleMove(playerID gameserver.PlayerID, piece int) (bool, er
 			state.Finished++
 			if state.Finished == PiecesPerPlayer {
 				g.finished = append(g.finished, playerID)
-				if len(g.finished) == len(g.players)-1 {
+				if g.active() <= 1 {
+					g.over = true
 					return true, nil
 				}
 			}
@@ -201,11 +210,71 @@ func (g *LudoGame) legalMoves(playerID gameserver.PlayerID) []int {
 }
 
 func (g *LudoGame) advanceTurn(extraTurn bool) {
-	if !extraTurn {
-		g.currentTurn = (g.currentTurn + 1) % len(g.players)
-	}
 	g.turnState = WaitingForRoll
+	if extraTurn && g.playing(g.currentPlayer()) {
+		return
+	}
+	for range g.players {
+		g.currentTurn = (g.currentTurn + 1) % len(g.players)
+		if g.playing(g.currentPlayer()) {
+			return
+		}
+	}
 }
+
+// playing says whether the player still gets turns
+func (g *LudoGame) playing(playerID gameserver.PlayerID) bool {
+	state := g.playerStates[playerID]
+	return !state.Left && state.Finished < PiecesPerPlayer
+}
+
+// active is the number of players that still get turns
+func (g *LudoGame) active() int {
+	count := 0
+	for _, player := range g.players {
+		if g.playing(player.ID) {
+			count++
+		}
+	}
+	return count
+}
+
+// Leave takes the pieces of the player off the board. The last player left has nobody to race against and
+// takes the next place
+func (g *LudoGame) Leave(playerID gameserver.PlayerID) bool {
+	state, seated := g.playerStates[playerID]
+	if !seated || g.over || state.Left {
+		return g.over
+	}
+
+	wasPlaying := g.playing(playerID)
+	state.Left = true
+	if !wasPlaying {
+		return false // they are done already and keep their place
+	}
+
+	for i := range state.Pieces {
+		state.Pieces[i] = Piece{state: PieceHome}
+	}
+	state.Finished = 0
+
+	if g.active() == 1 {
+		for _, player := range g.players {
+			if g.playing(player.ID) {
+				g.finished = append(g.finished, player.ID)
+			}
+		}
+		g.over = true
+		return true
+	}
+
+	if playerID == g.currentPlayer() {
+		g.dice = 0
+		g.advanceTurn(false)
+	}
+	return false
+}
+
 func (g *LudoGame) currentPlayer() gameserver.PlayerID {
 	return g.players[g.currentTurn].ID
 }

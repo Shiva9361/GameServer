@@ -13,6 +13,7 @@ type PlayerView struct {
 	Pieces    []PieceView `json:"pieces"`
 	Finished  int         `json:"finished"`
 	IsCurrent bool        `json:"isCurrent"`
+	Left      bool        `json:"left"`
 }
 
 type View struct {
@@ -23,6 +24,7 @@ type View struct {
 	Finished    []string     `json:"finished"`
 	LegalMoves  []int        `json:"legalMoves,omitempty"`
 	GameOver    bool         `json:"gameOver"`
+	Winner      string       `json:"winner"`
 }
 
 func (g *LudoGame) View(playerID gameserver.PlayerID) any {
@@ -32,10 +34,14 @@ func (g *LudoGame) View(playerID gameserver.PlayerID) any {
 		TurnState:   g.turnState,
 		Dice:        g.dice,
 		Finished:    make([]string, 0, len(g.finished)),
-		GameOver:    len(g.finished) == len(g.players)-1,
+		GameOver:    g.over,
 	}
 
-	if playerID == g.currentPlayer() && g.turnState == WaitingForMove {
+	if g.over && len(g.finished) > 0 {
+		view.Winner = g.players[g.playerIndex[g.finished[0]]].Nickname
+	}
+
+	if !g.over && playerID == g.currentPlayer() && g.turnState == WaitingForMove {
 		view.LegalMoves = g.legalMoves(playerID)
 	}
 
@@ -50,7 +56,8 @@ func (g *LudoGame) View(playerID gameserver.PlayerID) any {
 			Seat:      g.playerIndex[player.ID],
 			Nickname:  player.Nickname,
 			Finished:  state.Finished,
-			IsCurrent: player.ID == g.currentPlayer(),
+			IsCurrent: !g.over && player.ID == g.currentPlayer(),
+			Left:      state.Left,
 			Pieces:    make([]PieceView, PiecesPerPlayer),
 		}
 
