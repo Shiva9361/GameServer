@@ -1,0 +1,61 @@
+.bs { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; gap: 24px; width: min(100%, calc((100dvh - 136px) * 1.6)); }
+
+.bs--placing { grid-template-columns: minmax(0, 1fr); width: min(100%, calc(100dvh - 136px)); }
+
+.bs--placing .bs-sea:first-child { display: none; }
+
+.bs-sea { min-width: 0; }
+
+.bs-title { margin-bottom: 8px; color: var(--text-2); font: 500 15px/24px var(--font-body); }
+
+.bs-water { position: relative; border-radius: var(--radius-m); overflow: hidden; background: #2b5166; }
+
+.bs-grid { width: 100%; }
+
+.bs-grid .cell { box-shadow: inset 0 0 0 0.5px rgba(214, 232, 238, 0.22); z-index: 1; }
+
+@media (hover: hover) { .bs-grid .cell--can:hover { background: rgba(240, 230, 210, 0.25); } }
+
+.bs-miss::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; border: 2px solid #c8dbe2; }
+
+.bs-hit::before, .bs-hit::after { content: ""; position: absolute; left: 18%; right: 18%; top: calc(50% - 2px); height: 4px; border-radius: 2px; background: #ff8a70; transform: rotate(45deg); }
+
+.bs-hit::after { transform: rotate(-45deg); }
+
+.bs-hit { background: rgba(176, 58, 46, 0.55); }
+
+.bs-last { outline: 3px solid var(--brass); outline-offset: -3px; }
+
+.bs-fleet { position: absolute; inset: 0; container-type: inline-size; pointer-events: none; }
+
+.bs-ship {
+    position: absolute;
+    left: calc(var(--col) * 10cqw);
+    top: calc(var(--row) * 10cqw);
+    width: calc(var(--size) * 10cqw);
+    height: 10cqw;
+}
+
+.bs-ship svg { width: 100%; height: 100%; }
+
+/* turned around the middle of its first square */
+.bs-ship--vertical { transform-origin: 5cqw 5cqw; transform: rotate(90deg); }
+
+.bs-ship--sunk { opacity: 0.45; }
+
+.bs-ship--selected svg { outline: 3px solid var(--brass); outline-offset: -3px; border-radius: 8px; }
+
+.bs-note { color: var(--text-2); }
+
+.bs-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.bs-ready { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+@media (max-width: 860px) {
+    .bs { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; width: min(100%, calc(100dvh - 200px)); }
+
+    .bs-sea { width: 100%; }
+
+    /* the own fleet is only for looking at */
+    .bs:not(.bs--placing) .bs-sea:last-child { width: 60%; }
+}
