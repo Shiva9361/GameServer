@@ -1,0 +1,44 @@
+/* pencil and paper */
+.db-board {
+    --dot: clamp(12px, 2.4vw, 18px);
+
+    display: grid;
+    grid-template-columns: repeat(5, var(--dot) 1fr) var(--dot);
+    grid-template-rows: repeat(5, var(--dot) 1fr) var(--dot);
+    width: var(--board);
+    aspect-ratio: 1;
+    padding: 5%;
+    border-radius: var(--radius-l);
+    background: var(--ivory);
+}
+
+.db--red { --owner: var(--red); }
+.db--green { --owner: var(--green); }
+.db--yellow { --owner: #c08a16; }
+.db--blue { --owner: var(--blue); }
+
+.db-dot { border-radius: 50%; background: var(--ink); z-index: 2; pointer-events: none; }
+
+.db-line { position: relative; padding: 0; border: 0; background: transparent; z-index: 1; }
+
+/* easier to hit than the thin line looks */
+.db-line::before { content: ""; position: absolute; inset: -14px 0; }
+.db-line--v::before { inset: 0 -14px; }
+
+.db-line::after { content: ""; position: absolute; inset: 32% -4px; border-radius: 4px; background: rgba(42, 35, 26, 0.12); transition: background-color 0.12s var(--ease); }
+.db-line--v::after { inset: -4px 32%; }
+
+.db-line:focus-visible::after { background: rgba(42, 35, 26, 0.55); }
+
+@media (hover: hover) { .db-line:hover:not(:disabled)::after { background: rgba(42, 35, 26, 0.55); } }
+
+.db-line--taken::after { background: var(--owner); }
+
+.db-line--last::after { inset: 18% -4px; }
+.db-line--v.db-line--last::after { inset: -4px 18%; }
+
+.db-box { display: grid; place-items: center; border-radius: 4px; font: 600 clamp(20px, 5vw, 44px)/1 var(--font-display); color: var(--ivory); }
+
+.db-box--taken { background: var(--owner); margin: 4px; animation: db-fill 0.25s var(--ease); }
+
+@keyframes db-fill { from { opacity: 0; transform: scale(0.9); } }

@@ -19,6 +19,7 @@ import (
 	"github.com/Shiva9361/GameServer/games/checkers"
 	"github.com/Shiva9361/GameServer/games/chess"
 	"github.com/Shiva9361/GameServer/games/connect4"
+	"github.com/Shiva9361/GameServer/games/dotsboxes"
 	"github.com/Shiva9361/GameServer/games/ludo"
 	"github.com/Shiva9361/GameServer/games/reversi"
 	"github.com/Shiva9361/GameServer/games/snakes"
@@ -43,6 +44,7 @@ func registerGames(server *gameserver.Server) {
 	server.RegisterGame(connect4.Metadata, func() gameserver.Game { return connect4.NewGame() })
 	server.RegisterGame(checkers.Metadata, func() gameserver.Game { return checkers.NewGame() })
 	server.RegisterGame(reversi.Metadata, func() gameserver.Game { return reversi.NewGame() })
+	server.RegisterGame(dotsboxes.Metadata, func() gameserver.Game { return dotsboxes.NewGame() })
 }
 
 // newHandler puts the api, the sockets and the web files on one mux
