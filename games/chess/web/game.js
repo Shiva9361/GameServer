@@ -1,70 +1,89 @@
-import {Renderer} from "./renderer.js";
+import { GameShell } from "../../../game-shell.js";
+import { h } from "../../../dom.js";
+import { ASSETS, Board } from "./renderer.js";
 
-export class GameView {
+const VALUES = { P: 1, N: 3, B: 3, R: 5, Q: 9 };
 
-    constructor(app,view) {
-        this.app = app;
-        this.root = null;
-        this.renderer = null;
-        this.view = view;
+export class GameView extends GameShell {
+    reasons = {
+        checkmate: "Checkmate",
+        stalemate: "Stalemate, there is no legal move",
+        resignation: "By resignation",
+        agreement: "Agreed by both players",
+        "fifty-move": "Fifty moves without a capture or a pawn move",
+        repetition: "The same position three times",
+        insufficient: "Not enough pieces left for a checkmate",
+    };
+
+    setup(stage) {
+        this.stage = stage;
+
+        this.extra = h("ol", { class: "ch-moves", "aria-label": "Moves", tabindex: 0 });
+
+        this.resign = this.armed("Resign", "Really resign", () => this.send("resign"));
     }
 
-    mount(root) {
+    draw(view, previous) {
+        this.board ??= new Board(this.stage, view.myColor === "black", (move) => this.send("move", move));
 
-        this.root = root;
+        this.board.render(view, previous);
 
-        var session = this.app.loadSession();
+        this.renderMoves(view.moves);
+    }
 
-        root.innerHTML = `
-        <link rel="stylesheet" href="games/chess/web/styles.css">
-            <div class="table">
+    renderMoves(moves) {
+        const rows = [];
 
-                <header class="topbar">
-
-                    <div class="topbar__brand">
-                        <span class="topbar__dot"></span>
-                        Chess
-                    </div>
-
-                    <div class="topbar__meta">
-                        <span class="topbar__room" id="room-code">Room ${session.roomID || "------"}</span>
-                    </div>
-
-                </header>
-
-                <main id="game-root" class="app-shell"></main>
-
-            </div>
-        `;
-
-        const gameRoot = root.querySelector("#game-root");
-
-        this.renderer = new Renderer(
-            gameRoot,
-            command => this.app.send(command),
-            {
-                localPlayer: session.nickname,
-                onLeave: () => this.app.leaveGame(),
-            }
-        );
-
-        if (this.view) {
-            this.renderer.render(this.view);
+        for (let i = 0; i < moves.length; i += 2) {
+            rows.push(h("li", {}, h("span", { class: "ch-moves__number" }, i / 2 + 1), h("span", {}, moves[i]), h("span", {}, moves[i + 1] ?? "")));
         }
+
+        this.extra.replaceChildren(...rows);
+
+        this.extra.scrollTop = this.extra.scrollHeight;
     }
 
-    destroy() {
-        this.renderer?.destroy();
-        this.root.innerHTML = "";
+    marker(player) {
+        return h("img", { class: "ch-marker", src: `${ASSETS}/piece-${player.color[0]}K.svg`, alt: player.color, width: 28, height: 28 });
     }
 
-    handleMessage(message) {
+    // how far ahead in captured pieces, the usual way to count
+    stat(player, view) {
+        const worth = (p) => p.captured.reduce((sum, piece) => sum + (VALUES[piece[1]] ?? 0), 0);
 
-        // a reconnect after the game ended replays a "game" message, so the result is read from the view
-        if (message.type === "game" || message.type === "game-over") {
-            this.renderer.render(message.view);
-        } else if (message.type === "error") {
-            this.renderer.showError(message.view);
+        const lead = worth(player) - worth(view.players[1 - player.seat]);
+
+        return lead > 0 ? `+${lead}` : "";
+    }
+
+    status(view) {
+        if (!this.myTurn(view)) return this.waiting(view);
+
+        return view.inCheck ? "You are in check" : `Your turn, you play ${view.myColor}`;
+    }
+
+    controls(view) {
+        if (view.gameOver || !view.myColor) return [];
+
+        if (view.drawOfferedBy && view.drawOfferedBy !== this.me) {
+            return [
+                h("p", {}, `${view.drawOfferedBy} offers a draw`),
+                h(
+                    "div",
+                    { class: "ch-buttons" },
+                    h("button", { id: "accept-draw", class: "btn btn--primary", onclick: () => this.send("acceptDraw") }, "Accept"),
+                    h("button", { class: "btn", onclick: () => this.send("declineDraw") }, "Decline"),
+                ),
+            ];
         }
+
+        return [
+            h(
+                "div",
+                { class: "ch-buttons" },
+                h("button", { class: "btn", disabled: !!view.drawOfferedBy, onclick: () => this.send("offerDraw") }, view.drawOfferedBy ? "Draw offered" : "Offer draw"),
+                this.resign,
+            ),
+        ];
     }
 }

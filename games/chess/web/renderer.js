@@ -1,623 +1,163 @@
 // renderer.js
 
+import { calm, h, squareGrid } from "../../../dom.js";
+
+export const ASSETS = "games/chess/web/assets";
+
 const FILES = "abcdefgh";
 
-const REASONS = {
-    checkmate: "Checkmate",
-    stalemate: "Stalemate",
-    resignation: "Resignation",
-    agreement: "Draw by agreement",
-    "fifty-move": "Fifty-move rule",
-    repetition: "Threefold repetition",
-    insufficient: "Insufficient material",
-};
+const PROMOTIONS = { q: "Queen", r: "Rook", b: "Bishop", n: "Knight" };
 
-// letter sent to the server, name shown in the picker
-const PROMOTIONS = [
-    ["q", "Queen"],
-    ["r", "Rook"],
-    ["b", "Bishop"],
-    ["n", "Knight"],
-];
+const PIECES = { K: "king", Q: "queen", R: "rook", B: "bishop", N: "knight", P: "pawn" };
 
-// most valuable first, for the captured pieces
-const CAPTURE_ORDER = "QRBNP";
+const nameOf = (row, col) => `${FILES[col]}${8 - row}`;
 
-const ASSETS = "games/chess/web/assets";
-
-export class Renderer {
-    constructor(root, sendCommand, options = {}) {
-        this.root = root;
-        this.send = sendCommand;
-
-        this.localPlayer = options.localPlayer ?? null;
-        this.onLeave = options.onLeave ?? (() => {});
-
-        this.view = null;
-
-        this.flipped = null;
-
-        // square of the piece the player picked up
+export class Board {
+    constructor(stage, flipped, onMove) {
+        this.flipped = flipped;
+        this.onMove = onMove;
         this.selected = null;
 
-        // from and to of a pawn move that waits for the piece to promote to
-        this.pendingPromotion = null;
+        // row 0 is the eighth rank, black sees the board from the other side
+        const { element, cells } = squareGrid(8, 8, {
+            className: "squares ch-board",
+            label: nameOf,
+            onPick: (row, col) => this.pick(nameOf(row, col)),
+            flipped,
+        });
 
-        this.confirmingResign = false;
+        this.squares = new Map();
 
-        this.movesByFrom = new Map();
+        cells.forEach((line, row) =>
+            line.forEach((cell, col) => {
+                cell.classList.toggle("ch-dark", (row + col) % 2 === 1);
 
-        this.timers = [];
+                if (col === (flipped ? 7 : 0)) cell.dataset.rank = 8 - row;
 
-        this.createLayout();
+                if (row === (flipped ? 0 : 7)) cell.dataset.file = FILES[col];
 
-        this.cacheElements();
+                this.squares.set(nameOf(row, col), { cell, row, col });
+            }),
+        );
+
+        this.promotion = h("div", { class: "ch-promotion", role: "group", "aria-label": "Promote to", hidden: true });
+
+        stage.append(h("div", { class: "ch-frame" }, element, this.promotion));
     }
 
-    createLayout() {
-        this.root.innerHTML = `
-<div class="chess">
+    pieceAt(name) {
+        const { row, col } = this.squares.get(name);
 
-    <div class="chess-board-wrap">
-
-        <div class="chess-board"></div>
-
-        <div class="chess-promotion"></div>
-
-    </div>
-
-    <aside class="chess-sidebar">
-
-        <section class="chess-players"></section>
-
-        <section class="chess-history">
-
-            <ol class="chess-moves"></ol>
-
-        </section>
-
-        <section class="chess-controls"></section>
-
-    </aside>
-
-</div>
-`;
+        return this.view.board[row][col];
     }
 
-    cacheElements() {
-        this.board = this.root.querySelector(".chess-board");
-
-        this.promotion = this.root.querySelector(".chess-promotion");
-
-        this.playersPanel = this.root.querySelector(".chess-players");
-
-        this.moveList = this.root.querySelector(".chess-moves");
-
-        this.controls = this.root.querySelector(".chess-controls");
+    movesFrom(name) {
+        return (this.view.legalMoves ?? []).filter((move) => move.from === name);
     }
 
-    // squares are laid out in the order they appear on screen, black sees the board from the other side
-    buildBoard(flipped) {
-        this.board.innerHTML = "";
-
-        this.squares = {};
-
-        for (let row = 0; row < 8; row++) {
-            for (let col = 0; col < 8; col++) {
-                const r = flipped ? 7 - row : row;
-                const c = flipped ? 7 - col : col;
-
-                const name = `${FILES[c]}${8 - r}`;
-
-                const square = document.createElement("button");
-
-                square.type = "button";
-
-                square.className = `chess-square chess-square--${(c + r) % 2 === 1 ? "dark" : "light"}`;
-
-                square.dataset.square = name;
-
-                square.dataset.row = r;
-
-                square.dataset.col = c;
-
-                square.setAttribute("aria-label", name);
-
-                if (col === 0)
-                    square.insertAdjacentHTML(
-                        "beforeend",
-                        `<span class="chess-coord chess-coord--rank">${8 - r}</span>`,
-                    );
-
-                if (row === 7)
-                    square.insertAdjacentHTML(
-                        "beforeend",
-                        `<span class="chess-coord chess-coord--file">${FILES[c]}</span>`,
-                    );
-
-                square.onclick = () => this.onSquareClick(name);
-
-                this.board.appendChild(square);
-
-                this.squares[name] = square;
-            }
-        }
-    }
-
-    render(view) {
-        const previousView = this.view;
-
+    render(view, previous) {
         this.view = view;
 
-        const flipped = view.myColor === "black";
-
-        if (this.flipped !== flipped) {
-            this.flipped = flipped;
-
-            this.buildBoard(flipped);
-        }
-
         this.selected = null;
 
-        this.pendingPromotion = null;
+        this.promotion.hidden = true;
 
-        this.confirmingResign = false;
+        this.paint();
 
-        this.clearTimers();
-
-        this.movesByFrom = new Map();
-
-        for (const move of view.legalMoves ?? []) {
-            if (!this.movesByFrom.has(move.from))
-                this.movesByFrom.set(move.from, []);
-
-            this.movesByFrom.get(move.from).push(move);
-        }
-
-        this.paintBoard();
-
-        this.renderPromotion();
-
-        this.renderPlayers(view);
-
-        this.renderMoves(view);
-
-        this.renderControls(view);
-
-        if (previousView && this.moveChanged(previousView, view))
-            this.animateMove(view.lastMove);
+        if (previous && previous.moves.length !== view.moves.length) this.slide(view.lastMove);
     }
 
-    moveChanged(previousView, view) {
-        return (
-            !!view.lastMove &&
-            (previousView.moves?.length ?? 0) !== (view.moves?.length ?? 0)
-        );
-    }
-
-    // draws the pieces and every highlight, called again whenever the selection changes
-    paintBoard() {
+    paint() {
         const view = this.view;
 
-        const targets = new Map();
+        const targets = new Set(this.movesFrom(this.selected).map((move) => move.to));
 
-        for (const move of this.movesByFrom.get(this.selected) ?? [])
-            targets.set(move.to, move);
+        const movable = new Set((view.legalMoves ?? []).map((move) => move.from));
 
-        for (const [name, square] of Object.entries(this.squares)) {
-            const piece = view.board[square.dataset.row][square.dataset.col];
+        for (const [name, { cell, row, col }] of this.squares) {
+            const piece = view.board[row][col];
 
-            square.querySelector(".chess-piece")?.remove();
+            const target = targets.has(name);
 
-            if (piece) {
-                const img = document.createElement("img");
+            // a pawn that moves diagonally always takes something, en passant too
+            const takes = target && (piece !== "" || (this.pieceAt(this.selected)[1] === "P" && this.selected[0] !== name[0]));
 
-                img.className = "chess-piece";
+            cell.classList.toggle("ch-last", view.lastMove?.from === name || view.lastMove?.to === name);
+            cell.classList.toggle("ch-check", view.checkSquare === name);
+            cell.classList.toggle("ch-selected", this.selected === name);
+            cell.classList.toggle("ch-target", target && !takes);
+            cell.classList.toggle("ch-takes", takes);
+            cell.classList.toggle("cell--can", target || movable.has(name));
 
-                img.src = `${ASSETS}/piece-${piece}.svg`;
+            cell.setAttribute("aria-label", piece ? `${name}, ${piece[0] === "w" ? "white" : "black"} ${PIECES[piece[1]]}` : name);
 
-                img.alt = piece;
+            if (cell.dataset.piece === piece) continue;
 
-                img.draggable = false;
+            cell.dataset.piece = piece;
 
-                square.appendChild(img);
-            }
-
-            square.classList.toggle(
-                "chess-square--last",
-                view.lastMove?.from === name || view.lastMove?.to === name,
-            );
-
-            square.classList.toggle("chess-square--check", view.checkSquare === name);
-
-            square.classList.toggle("chess-square--selected", this.selected === name);
-
-            square.classList.toggle("chess-square--movable", this.movesByFrom.has(name));
-
-            const target = targets.get(name);
-
-            square.classList.toggle("chess-square--target", !!target);
-
-            // moving a pawn diagonally to an empty square is en passant, which also takes something
-            square.classList.toggle(
-                "chess-square--capture",
-                !!target &&
-                    (piece !== "" ||
-                        (view.board[this.rowOf(this.selected)][this.colOf(this.selected)][1] === "P" &&
-                            this.selected[0] !== name[0])),
-            );
+            cell.replaceChildren(...(piece ? [h("img", { class: "ch-piece", src: `${ASSETS}/piece-${piece}.svg`, alt: "", draggable: "false" })] : []));
         }
     }
 
-    rowOf(name) {
-        return this.squares[name].dataset.row;
-    }
+    pick(name) {
+        if (this.view.gameOver) return;
 
-    colOf(name) {
-        return this.squares[name].dataset.col;
-    }
+        this.promotion.hidden = true;
 
-    onSquareClick(name) {
-        const view = this.view;
+        const options = this.selected ? this.movesFrom(this.selected).filter((move) => move.to === name) : [];
 
-        if (!view || view.gameOver || this.pendingPromotion) return;
-
-        if (this.selected) {
-            const options = (this.movesByFrom.get(this.selected) ?? []).filter(
-                (move) => move.to === name,
-            );
-
-            if (options.length) {
-                this.playMove(options);
-
-                return;
-            }
-        }
-
-        this.selected =
-            this.movesByFrom.has(name) && name !== this.selected ? name : null;
-
-        this.paintBoard();
-    }
-
-    playMove(options) {
-        const { from, to } = options[0];
-
-        // the server sends one move for every piece a pawn can become
-        if (options[0].promotion) {
-            this.pendingPromotion = { from, to };
-
-            this.renderPromotion();
+        if (options.length) {
+            // the server sends one move for every piece a pawn can become
+            if (options[0].promotion) this.askPromotion(options[0]);
+            else this.onMove({ from: options[0].from, to: name });
 
             return;
         }
 
-        this.selected = null;
+        this.selected = name !== this.selected && this.movesFrom(name).length ? name : null;
 
-        this.paintBoard();
-
-        this.send({ type: "move", payload: { from, to } });
+        this.paint();
     }
 
-    renderPromotion() {
-        this.promotion.innerHTML = "";
+    askPromotion({ from, to }) {
+        const colour = this.pieceAt(from)[0];
 
-        this.promotion.classList.toggle("chess-promotion--visible", !!this.pendingPromotion);
+        this.promotion.replaceChildren(
+            ...Object.entries(PROMOTIONS).map(([letter, label]) =>
+                h(
+                    "button",
+                    {
+                        class: "ch-promotion__choice",
+                        "aria-label": label,
+                        onclick: () => {
+                            this.promotion.hidden = true;
 
-        if (!this.pendingPromotion) return;
-
-        const colour = this.view.myColor === "black" ? "b" : "w";
-
-        this.promotion.innerHTML = `
-            <div class="overlay__panel">
-                <h2 class="overlay__title">Promote to</h2>
-                <div class="chess-promotion__choices">
-                    ${PROMOTIONS.map(
-                        ([letter, name]) => `
-                        <button type="button" class="chess-promotion__choice" data-piece="${letter}" aria-label="${name}">
-                            <img src="${ASSETS}/piece-${colour}${letter.toUpperCase()}.svg" alt="${name}" draggable="false">
-                        </button>`,
-                    ).join("")}
-                </div>
-                <button type="button" class="btn btn--pass" id="chess-cancel">Cancel</button>
-            </div>
-        `;
-
-        for (const choice of this.promotion.querySelectorAll(".chess-promotion__choice")) {
-            choice.onclick = () => {
-                const { from, to } = this.pendingPromotion;
-
-                this.pendingPromotion = null;
-
-                this.selected = null;
-
-                this.renderPromotion();
-
-                this.paintBoard();
-
-                this.send({
-                    type: "move",
-
-                    payload: { from, to, promotion: choice.dataset.piece },
-                });
-            };
-        }
-
-        this.promotion.querySelector("#chess-cancel").onclick = () => {
-            this.pendingPromotion = null;
-
-            this.renderPromotion();
-        };
-    }
-
-    // slides the piece that just moved from where it was, castling and captures only animate the mover
-    animateMove(lastMove) {
-        const from = this.squares[lastMove.from];
-
-        const piece = this.squares[lastMove.to]?.querySelector(".chess-piece");
-
-        if (!from || !piece) return;
-
-        const a = from.getBoundingClientRect();
-
-        const b = this.squares[lastMove.to].getBoundingClientRect();
-
-        piece.style.transition = "none";
-
-        piece.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
-
-        piece.getBoundingClientRect();
-
-        piece.style.transition = "transform 0.18s ease-out";
-
-        piece.style.transform = "";
-    }
-
-    renderPlayers(view) {
-        this.playersPanel.innerHTML = "";
-
-        // the opponent is on top like on the board, the local player at the bottom
-        const players = [...view.players].sort(
-            (a, b) => Number(this.isLocalPlayer(a)) - Number(this.isLocalPlayer(b)),
+                            this.onMove({ from, to, promotion: letter });
+                        },
+                    },
+                    h("img", { src: `${ASSETS}/piece-${colour}${letter.toUpperCase()}.svg`, alt: "" }),
+                ),
+            ),
         );
 
-        for (const player of players) {
-            const card = document.createElement("div");
+        this.promotion.hidden = false;
 
-            card.className = `player-card player-card--${player.color}`;
-
-            if (player.isCurrent) card.classList.add("player-card--current");
-
-            if (this.isLocalPlayer(player))
-                card.classList.add("player-card--you");
-
-            const captured = [...(player.captured ?? [])]
-                .sort(
-                    (a, b) =>
-                        CAPTURE_ORDER.indexOf(a[1]) - CAPTURE_ORDER.indexOf(b[1]),
-                )
-                .map(
-                    (piece) =>
-                        `<img class="chess-captured__piece" src="${ASSETS}/piece-${piece}.svg" alt="${piece}" draggable="false">`,
-                )
-                .join("");
-
-            card.innerHTML = `
-                <span class="player-card__swatch"></span>
-                <span class="player-card__name">${this.escapeHtml(player.nickname)}</span>
-                ${
-                    this.isLocalPlayer(player)
-                        ? `<span class="player-card__you-tag">You</span>`
-                        : ``
-                }
-                <span class="chess-captured" title="Pieces taken">${captured}</span>
-            `;
-
-            this.playersPanel.appendChild(card);
-        }
+        this.promotion.firstChild.focus();
     }
 
-    renderMoves(view) {
-        this.moveList.innerHTML = "";
+    slide({ from, to }) {
+        const target = this.squares.get(to).cell;
 
-        const moves = view.moves ?? [];
+        const piece = target.firstChild;
 
-        if (!moves.length) {
-            this.moveList.innerHTML = `<li class="chess-moves__empty">No moves yet</li>`;
+        if (!piece || calm()) return;
 
-            return;
-        }
+        const a = this.squares.get(from).cell.getBoundingClientRect();
+        const b = target.getBoundingClientRect();
 
-        for (let i = 0; i < moves.length; i += 2) {
-            const row = document.createElement("li");
-
-            row.className = "chess-moves__row";
-
-            const cell = (index) =>
-                `<span class="chess-moves__move${index === moves.length - 1 ? " chess-moves__move--last" : ""}">${
-                    moves[index] !== undefined ? this.escapeHtml(moves[index]) : ""
-                }</span>`;
-
-            row.innerHTML = `
-                <span class="chess-moves__no">${i / 2 + 1}.</span>
-                ${cell(i)}
-                ${cell(i + 1)}
-            `;
-
-            this.moveList.appendChild(row);
-        }
-
-        this.moveList.scrollTop = this.moveList.scrollHeight;
-    }
-
-    renderControls(view) {
-        this.controls.innerHTML = "";
-
-        const status = document.createElement("p");
-
-        status.className = "controls__status";
-
-        status.textContent = this.statusMessage(view);
-
-        this.controls.appendChild(status);
-
-        if (view.gameOver) {
-            const result = document.createElement("div");
-
-            result.className = "overlay__panel";
-
-            result.innerHTML = `
-                <h2 class="overlay__title">${this.escapeHtml(this.resultTitle(view))}</h2>
-                <p class="overlay__reason">${this.escapeHtml(REASONS[view.reason] ?? "")}</p>
-                <button type="button" class="btn btn--primary">Back to hub</button>
-            `;
-
-            result.querySelector("button").onclick = () => this.onLeave();
-
-            this.controls.appendChild(result);
-
-            return;
-        }
-
-        if (!view.myColor) return;
-
-        const opponentOffered =
-            !!view.drawOfferedBy && view.drawOfferedBy !== this.localPlayer;
-
-        const iOffered = !!view.drawOfferedBy && !opponentOffered;
-
-        if (opponentOffered) {
-            const offer = document.createElement("div");
-
-            offer.className = "chess-offer";
-
-            offer.innerHTML = `
-                <p class="chess-offer__text">${this.escapeHtml(view.drawOfferedBy)} offers a draw</p>
-                <div class="chess-offer__buttons">
-                    <button type="button" class="btn btn--primary" id="chess-accept">Accept</button>
-                    <button type="button" class="btn btn--pass" id="chess-decline">Decline</button>
-                </div>
-            `;
-
-            offer.querySelector("#chess-accept").onclick = () =>
-                this.send({ type: "acceptDraw" });
-
-            offer.querySelector("#chess-decline").onclick = () =>
-                this.send({ type: "declineDraw" });
-
-            this.controls.appendChild(offer);
-        } else {
-            const drawButton = document.createElement("button");
-
-            drawButton.type = "button";
-
-            drawButton.className = "btn btn--pass";
-
-            drawButton.textContent = iOffered ? "Draw offered" : "Offer a draw";
-
-            drawButton.disabled = iOffered;
-
-            drawButton.onclick = () => this.send({ type: "offerDraw" });
-
-            this.controls.appendChild(drawButton);
-        }
-
-        // resigning takes two clicks so that it cannot happen by accident
-        const resignButton = document.createElement("button");
-
-        resignButton.type = "button";
-
-        resignButton.className = `btn btn--danger${this.confirmingResign ? " btn--danger-armed" : ""}`;
-
-        resignButton.textContent = this.confirmingResign ? "Really resign?" : "Resign";
-
-        resignButton.onclick = () => {
-            if (!this.confirmingResign) {
-                this.confirmingResign = true;
-
-                this.renderControls(view);
-
-                this.timers.push(
-                    setTimeout(() => {
-                        this.confirmingResign = false;
-
-                        if (this.view === view) this.renderControls(view);
-                    }, 3000),
-                );
-
-                return;
-            }
-
-            this.send({ type: "resign" });
-        };
-
-        this.controls.appendChild(resignButton);
-    }
-
-    showError(message) {
-        const status = this.controls.querySelector(".controls__status");
-
-        if (!status) return;
-
-        status.textContent = message;
-
-        status.classList.add("controls__status--error");
-
-        this.timers.push(
-            setTimeout(() => {
-                status.textContent = this.statusMessage(this.view);
-
-                status.classList.remove("controls__status--error");
-            }, 2500),
-        );
-    }
-
-    statusMessage(view) {
-        if (view.gameOver) {
-            if (!view.winner) return "The game is drawn";
-
-            return view.winner === this.localPlayer
-                ? "You won the game"
-                : `${view.winner} won the game`;
-        }
-
-        if (view.currentTurn !== this.localPlayer)
-            return `Waiting for ${view.currentTurn || "opponent"}...`;
-
-        return view.inCheck ? "Check! Your move" : "Your move";
-    }
-
-    resultTitle(view) {
-        if (!view.winner) return "Draw";
-
-        return view.winner === this.localPlayer
-            ? "You win!"
-            : `${view.winner} wins!`;
-    }
-
-    isLocalPlayer(player) {
-        if (this.localPlayer === null) return true;
-
-        return player.nickname === this.localPlayer;
-    }
-
-    clearTimers() {
-        for (const timer of this.timers) clearTimeout(timer);
-
-        this.timers = [];
-    }
-
-    destroy() {
-        this.clearTimers();
-
-        this.root.innerHTML = "";
-    }
-
-    escapeHtml(value) {
-        const div = document.createElement("div");
-
-        div.textContent = String(value);
-
-        return div.innerHTML;
+        piece.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }], {
+            duration: 200,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        });
     }
 }
