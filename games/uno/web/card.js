@@ -18,10 +18,10 @@ const ICONS = {
 
     // the four colours, in the same order as COLOURS
     wild: `<svg class="uno-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 12V2a10 10 0 0 1 10 10Z" fill="#d32f2f"/>
-        <path d="M12 12h10a10 10 0 0 1-10 10Z" fill="#f9a825"/>
-        <path d="M12 12v10A10 10 0 0 1 2 12Z" fill="#2e7d32"/>
-        <path d="M12 12H2A10 10 0 0 1 12 2Z" fill="#1976d2"/>
+        <path d="M12 12V2a10 10 0 0 1 10 10Z" fill="#cf4f3c"/>
+        <path d="M12 12h10a10 10 0 0 1-10 10Z" fill="#e5b43f"/>
+        <path d="M12 12v10A10 10 0 0 1 2 12Z" fill="#4f9457"/>
+        <path d="M12 12H2A10 10 0 0 1 12 2Z" fill="#4a82c4"/>
     </svg>`,
 };
 
