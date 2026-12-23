@@ -8,14 +8,17 @@ session storage and can communicate with the backend through the abstracted sock
 
 ## Lobby state 
 ### Games do not need to worry about this
-- An implicit assumption is that the nicknames are distinct, not really validating it for now, might in the future.
+- Nicknames are distinct within a room, ignoring case. The server refuses a second one, so games can use them to tell players apart.
+- `ready` means connected. The host can start when everybody is.
 
 ```json=
 {
     type : "lobby",
     players : [
-        nickname: "the nickname",
-        ready: "boolean saying whether a player is ready or not" 
+        {
+            nickname: "the nickname",
+            ready: "boolean saying whether a player is connected or not"
+        }
     ]
     host : "nickname of the host"
     roomID : "exactly what it says"
@@ -60,9 +63,45 @@ and ignores every command after that.
 }
 ```
 
-A player that reconnects after the game ended is sent a normal `game` message, so the client side of a game should not depend on the
-message type: put `gameOver` and `winner` (the nickname, empty for a draw) in the view and draw the result from those.
-`GameView.handleMessage` receives both `game` and `game-over`.
+A player that reconnects after the game ended gets `game-over` again. Put `gameOver` and `winner` (the nickname, empty for a draw)
+in the view and draw the result from those.
+
+## Players that disconnect or leave
+
+A disconnected player has 60 seconds to come back. After that, or after the command `leave`, they are out: in the lobby the seat is
+free again and the next player becomes the host, in a running game the room calls `Leave` on the game.
+
+```go=
+Leave(playerID PlayerID) (finished bool)
+```
+
+The game has to go on without the player or finish, it must never wait for their turn again. With two players the other one wins.
+
+While a game is running everybody is told who is connected. The game shell shows this, games do not need to worry about it.
+
+```json=
+{
+    type: "presence"
+    players: [ { nickname: "", connected: true, left: false, graceMs: 0 } ]
+}
+```
+
+A room is removed when everybody left or 5 minutes after the game ended. The times are in `gameserver.Config`.
+
+## Closed connections
+
+| Code | Meaning | What the client does |
+|---|---|---|
+| 4001 | the player connected from another tab | asks whether to take it back |
+| 4002 | the player left or the room is over | goes to the hub |
+| 4004 | there is no such room or player | goes to the hub |
+| anything else | the connection was lost | reconnects |
+
+## Concurrency
+
+Every room is one goroutine that owns all of its state and calls the game, so a game needs no locks. Everybody else sends the room
+events with `post`. Writing to a socket happens in a goroutine per connection behind a queue, a client that does not keep up is
+dropped and gets the current state when it reconnects.
 
 ## Rejected commands
 
@@ -76,25 +115,31 @@ game is not changed.
 }
 ```
 
-`GameView.handleMessage` receives this too, games can show it or ignore it.
+The client shows it as a short message, games do not have to do anything.
 
 ## Creating and joining rooms
 
 - `POST /api/rooms?nickname=` with the body `{"game": "the id of the game"}` creates a room for that game, the id has to be registered
-- `POST /api/rooms/{room}?nickname=&game=` joins a room. When `game` is sent and the room is playing something else the answer is a 409
+- `POST /api/rooms/{room}?nickname=&game=` joins a room. When `game` is sent and the room is playing something else the answer is a 409. A full or started
+  room and a nickname that is taken are a 409 too, the text says which
 
 ## The client side of a game
 
-A game is a module at `games/<id>/web/game.js` that exports a `GameView` class, see the ludo, connect4, uno and chess folders.
+A game is a module at `games/<id>/web/game.js` that exports a `GameView` class which extends `GameShell` from `web/game-shell.js`.
+The shell has the top bar, the players, the status, the leave button and the result, the game only brings its board. The methods to
+fill in are listed at the top of `game-shell.js`, `games/reversi/web` is a small example.
 
-- `constructor(app, view)`, `view` is the first view or `null` after a page refresh, the server sends the current one right after connecting
-- `mount(root)` and `destroy()`
-- `handleMessage(message)` gets the `game`, `game-over` and `error` messages
-- `app.send(command)` sends a command, `app.loadSession()` has the nickname and room, `app.leaveGame()` goes back to the hub when a game is over
+- `setup(stage)` creates the board, `draw(view, previous)` shows a view. `previous` is `null` after a page refresh
+- `status(view)` is the line about what is going on
+- `this.send(type, payload)` sends a command
+- `styles.css` is loaded before the game is shown, `cover.svg` is the picture in the hub (400 x 280, see `tools/covers.mjs`)
+- The colours and sizes are the variables in `web/main.css`
+
+In the browser `web/` is the root, so a game imports `../../../dom.js`.
 
 # Registering a Game to the Server
 
-- Add the game files in the games folder, as a sibling directory of the ludo example
+- Add the game files in the games folder, as a sibling directory of the ludo example. Only the `web` folder of a game is served
 - import the backend in the main.go file 
 - Have a NewGame constructor for you game that can be used as follows 
 
@@ -137,4 +182,5 @@ var (
 
 Make sure the ID is the same as the folder name of the game
 
-
+Then add the game to `games/games_test.go` and teach `internal/gametest/bot.go` how to pick a legal move from its view. That is enough
+to have it played to the end with every number of players, with players leaving, with nonsense commands and over real connections.
