@@ -19,11 +19,11 @@ var (
 	Metadata gameserver.GameMetadata = gameserver.GameMetadata{
 		ID:         "uno",
 		Name:       "UNO",
-		Tagline:    "Match colour or number, first empty hand wins",
+		Tagline:    "Match cards and empty your hand",
 		ComingSoon: false,
 		MinPlayers: 2,
 		MaxPlayers: 10,
-		Accent:     "#F9A825",
+		Accent:     "#d95f43",
 	}
 )
 
@@ -48,6 +48,8 @@ type UnoGame struct {
 	playerIndex map[gameserver.PlayerID]int
 
 	hands [][]Card
+
+	left []bool // seats that are out of the game, play skips them
 
 	drawPile    []Card // the top of the pile is the end of the slice
 	discardPile []Card
@@ -84,6 +86,7 @@ func (g *UnoGame) Init(players []gameserver.PlayerInfo, rng *rand.Rand) {
 	g.drawPile = newDeck()
 	shuffle(g.drawPile, rng)
 
+	g.left = make([]bool, len(players))
 	g.hands = make([][]Card, len(players))
 	for i := range g.hands {
 		g.drawCards(i, HandSize)
@@ -216,7 +219,7 @@ func (g *UnoGame) handlePlay(index int, color Color) (bool, error) {
 		g.lastEvent += fmt.Sprintf(", %s is skipped", victimName)
 		g.advance(2)
 	case Reverse:
-		if len(g.players) == 2 {
+		if g.active() == 2 {
 			g.lastEvent += fmt.Sprintf(", %s is skipped", victimName)
 			g.advance(2)
 		} else {
@@ -306,7 +309,54 @@ func (g *UnoGame) playable() []int {
 // nextSeat is the seat n steps away from the current turn in the direction of play
 func (g *UnoGame) nextSeat(n int) int {
 	count := len(g.players)
-	return ((g.currentTurn+g.direction*n)%count + count) % count
+	seat := g.currentTurn
+	for n > 0 {
+		seat = (seat + g.direction + count) % count
+		if !g.left[seat] {
+			n--
+		}
+	}
+	return seat
+}
+
+// active is the number of players still in the game
+func (g *UnoGame) active() int {
+	count := 0
+	for _, left := range g.left {
+		if !left {
+			count++
+		}
+	}
+	return count
+}
+
+// Leave shuffles the hand of the player into the draw pile, the last player left wins
+func (g *UnoGame) Leave(playerID gameserver.PlayerID) bool {
+	seat, seated := g.playerIndex[playerID]
+	if !seated || g.over || g.left[seat] {
+		return g.over
+	}
+
+	g.left[seat] = true
+	g.drawPile = append(g.drawPile, g.hands[seat]...)
+	g.hands[seat] = nil
+	shuffle(g.drawPile, g.rng)
+	g.lastEvent = fmt.Sprintf("%s left the game", g.players[seat].Nickname)
+
+	if g.active() == 1 {
+		for other, left := range g.left {
+			if !left {
+				g.winner = other
+			}
+		}
+		g.over = true
+		return true
+	}
+
+	if seat == g.currentTurn {
+		g.advance(1)
+	}
+	return false
 }
 
 func (g *UnoGame) advance(n int) {

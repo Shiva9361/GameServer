@@ -7,6 +7,7 @@ type PlayerView struct {
 	Nickname  string `json:"nickname"`
 	CardCount int    `json:"cardCount"`
 	IsCurrent bool   `json:"isCurrent"`
+	Left      bool   `json:"left"`
 }
 
 type View struct {
@@ -62,6 +63,7 @@ func (g *UnoGame) View(playerID gameserver.PlayerID) any {
 			Nickname:  player.Nickname,
 			CardCount: len(g.hands[i]),
 			IsCurrent: !g.over && i == g.currentTurn,
+			Left:      g.left[i],
 		})
 	}
 

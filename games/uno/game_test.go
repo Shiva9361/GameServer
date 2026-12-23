@@ -476,3 +476,37 @@ func TestViewHidesOtherHands(t *testing.T) {
 		t.Errorf("only the current player gets playable cards, seat 1 got %v", playable)
 	}
 }
+
+func TestLeave(t *testing.T) {
+	g, ids := newTestGame(4)
+	arrange(g, c(Red, "5"), []Card{c(Red, "1"), c(Red, "2")}, filler(3), []Card{c(Red, Reverse), c(Blue, "9")}, filler(3))
+	pile := len(g.drawPile)
+
+	if g.Leave(ids[1]) {
+		t.Fatal("three players are left")
+	}
+	if len(g.drawPile) != pile+3 || len(g.hands[1]) != 0 {
+		t.Error("the hand goes back into the draw pile")
+	}
+	if g.currentTurn != 0 {
+		t.Error("it is still the turn of seat 0")
+	}
+
+	play(g, ids[0], 0, "")
+	if g.currentTurn != 2 {
+		t.Fatalf("seat 1 left, expected seat 2 to play, got %d", g.currentTurn)
+	}
+
+	if g.Leave(ids[0]) {
+		t.Fatal("two players are left")
+	}
+	// with two players left a reverse is a skip, no matter how many started
+	play(g, ids[2], 0, "")
+	if g.currentTurn != 2 {
+		t.Errorf("a reverse between two players skips the other one, got seat %d", g.currentTurn)
+	}
+
+	if !g.Leave(ids[2]) || g.View(ids[3]).(View).Winner != "player3" {
+		t.Error("the last player left wins")
+	}
+}
