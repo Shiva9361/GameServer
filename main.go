@@ -19,7 +19,6 @@ var WebFS embed.FS
 
 func main() {
 	server := gameserver.NewServer()
-	server.Games = make(map[string]gameserver.GameDetails)
 
 	server.RegisterGame(
 		ludo.Metadata,
