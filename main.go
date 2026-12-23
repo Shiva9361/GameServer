@@ -21,6 +21,7 @@ import (
 	"github.com/Shiva9361/GameServer/games/connect4"
 	"github.com/Shiva9361/GameServer/games/ludo"
 	"github.com/Shiva9361/GameServer/games/reversi"
+	"github.com/Shiva9361/GameServer/games/snakes"
 	"github.com/Shiva9361/GameServer/games/uno"
 	"github.com/Shiva9361/GameServer/gameserver"
 )
@@ -37,6 +38,7 @@ func registerGames(server *gameserver.Server) {
 	server.RegisterGame(ludo.Metadata, func() gameserver.Game { return ludo.NewGame() })
 	server.RegisterGame(uno.Metadata, func() gameserver.Game { return uno.NewGame() })
 	server.RegisterGame(chess.Metadata, func() gameserver.Game { return chess.NewGame() })
+	server.RegisterGame(snakes.Metadata, func() gameserver.Game { return snakes.NewGame() })
 	server.RegisterGame(battleship.Metadata, func() gameserver.Game { return battleship.NewGame() })
 	server.RegisterGame(connect4.Metadata, func() gameserver.Game { return connect4.NewGame() })
 	server.RegisterGame(checkers.Metadata, func() gameserver.Game { return checkers.NewGame() })

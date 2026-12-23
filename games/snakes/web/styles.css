@@ -1,0 +1,39 @@
+.sl-board { position: relative; width: var(--board); aspect-ratio: 1; border-radius: var(--radius-m); container-type: inline-size; overflow: clip; }
+
+.sl-art svg { width: 100%; height: 100%; border-radius: var(--radius-m); }
+
+.sl-layer { position: absolute; inset: 0; pointer-events: none; transition: transform 0.16s var(--ease); }
+
+.sl-layer--slide { transition-duration: 0.6s; }
+
+/* four pawns fit on one square, every seat has its own corner */
+.sl-pawn {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 5cqw;
+    height: 5cqw;
+    margin: -2.5cqw;
+    border: 0.4cqw solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0.4cqw 0 rgba(42, 35, 26, 0.55);
+    color: #fff;
+    font: 600 2.8cqw/1 var(--font-display);
+    transform: translate(calc(mod(var(--seat), 2) * 3.6cqw - 1.8cqw), calc(round(down, var(--seat) / 2, 1) * 3.6cqw - 1.4cqw));
+}
+
+/* nobody has moved yet, so they wait half outside of the first square */
+.sl-layer--start .sl-pawn { opacity: 0.6; }
+
+.sl-pawn--red { background: var(--red); }
+.sl-pawn--green { background: var(--green); }
+.sl-pawn--yellow { background: var(--yellow); color: var(--ink); }
+.sl-pawn--blue { background: var(--blue); }
+
+.dice-row { display: flex; align-items: center; gap: 16px; min-height: 56px; }
+
+.dice { flex: none; width: 56px; height: 56px; }
+
+.dice-note { color: var(--text-2); }
