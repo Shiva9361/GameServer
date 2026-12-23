@@ -21,11 +21,11 @@ var (
 	Metadata gameserver.GameMetadata = gameserver.GameMetadata{
 		ID:         "chess",
 		Name:       "Chess",
-		Tagline:    "Classic chess for 2 players",
+		Tagline:    "Checkmate the king",
 		ComingSoon: false,
 		MinPlayers: 2,
 		MaxPlayers: 2,
-		Accent:     "#2E7D32",
+		Accent:     "#6b9a63",
 	}
 )
 
@@ -38,6 +38,7 @@ const (
 	ReasonFiftyMoves   = "fifty-move"
 	ReasonRepetition   = "repetition"
 	ReasonInsufficient = "insufficient"
+	ReasonForfeit      = "forfeit" // the opponent left
 )
 
 // the draw by repetition and by the fifty move rule happen automatically, nobody has to claim them
@@ -155,6 +156,16 @@ func (g *ChessGame) Handle(playerID gameserver.PlayerID, command gameserver.Comm
 	default:
 		return false, errors.New("unknown command")
 	}
+}
+
+// Leave gives the game to the opponent
+func (g *ChessGame) Leave(playerID gameserver.PlayerID) bool {
+	seat, seated := g.playerIndex[playerID]
+	if !seated || g.over {
+		return g.over
+	}
+	g.finish(1-seat, ReasonForfeit)
+	return true
 }
 
 func (g *ChessGame) handleOfferDraw(seat int) (bool, error) {
