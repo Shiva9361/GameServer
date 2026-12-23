@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Shiva9361/GameServer/games/checkers"
 	"github.com/Shiva9361/GameServer/games/chess"
 	"github.com/Shiva9361/GameServer/games/connect4"
 	"github.com/Shiva9361/GameServer/games/ludo"
@@ -35,6 +36,7 @@ func registerGames(server *gameserver.Server) {
 	server.RegisterGame(uno.Metadata, func() gameserver.Game { return uno.NewGame() })
 	server.RegisterGame(chess.Metadata, func() gameserver.Game { return chess.NewGame() })
 	server.RegisterGame(connect4.Metadata, func() gameserver.Game { return connect4.NewGame() })
+	server.RegisterGame(checkers.Metadata, func() gameserver.Game { return checkers.NewGame() })
 }
 
 // newHandler puts the api, the sockets and the web files on one mux
