@@ -1,76 +1,84 @@
-import {Renderer} from "./renderer.js";
+import { COLOURS, GameShell, dot } from "../../../game-shell.js";
+import { h } from "../../../dom.js";
+import { Board } from "./renderer.js";
 
-export class GameView {
+const ROLL = 0; // the turn states of the backend
+const HOME = 0;
 
-    constructor(app,view) {
-        this.app = app;
-        this.root = null;
-        this.renderer = null;
-        this.view = view;
+const PLACES = ["1st", "2nd", "3rd"];
+
+export class GameView extends GameShell {
+    setup(stage) {
+        this.stage = stage;
+        this.note = "";
     }
 
-    mount(root) {
+    draw(view, previous) {
+        this.board ??= new Board(this.stage, view.players.length, (piece) => this.send("move", { piece }));
 
-        this.root = root;
+        this.note = previous ? this.noteFor(view, previous) : "";
 
-        var session = this.app.loadSession();
-
-        root.innerHTML = `
-        <link rel="stylesheet" href="games/ludo/web/styles.css">
-            <div class="table">
-
-                <header class="topbar">
-
-                    <div class="topbar__brand">
-                        <span class="topbar__dot"></span>
-                        Ludo
-                    </div>
-
-                    <div class="topbar__meta">
-                        <span class="topbar__room" id="room-code">Room ${session.roomID || "------"}</span>
-                    </div>
-
-                </header>
-
-                <main id="game-root" class="app-shell"></main>
-
-            </div>
-        `;
-
-        const gameRoot = root.querySelector("#game-root");
-
-        if (!session.numPlayers && this.view?.players?.length) { // initial view will give us the players which we can use on reconnect 
-            session.numPlayers = this.view.players.length;
-        }
-
-        this.app.saveSession(session);
-
-        this.renderer = new Renderer(
-            gameRoot,
-            command => this.app.send(command),
-            {
-                localPlayer: session.nickname,
-                numPlayers: session.numPlayers,
-            }
-        );
-        window.renderer = this.renderer;
-
-        if (this.view) {
-            this.renderer.render(this.view);
-        }
+        this.board.render(view, previous, this.seat(view));
     }
 
-    destroy() {
-        this.root.innerHTML = "";
-        window.renderer = null; 
+    dispose() {
+        this.board?.destroy();
     }
 
-    handleMessage(message) {
+    // a roll without a move goes straight to the next player, without a word that looks like a bug
+    noteFor(view, previous) {
+        if (view.turnState !== ROLL || previous.turnState !== ROLL || view.gameOver) return "";
 
-        if (message.type === "game" || message.type === "game-over") {
-            this.renderer.render(message.view);
-        }
+        if (JSON.stringify(view.players.map((p) => p.pieces)) !== JSON.stringify(previous.players.map((p) => p.pieces))) return "";
+
+        if (!view.dice || previous.currentTurn === view.currentTurn) return "";
+
+        return `${previous.currentTurn === this.me ? "You" : previous.currentTurn} rolled ${view.dice} and could not move`;
+    }
+
+    marker(player) {
+        return dot(COLOURS[player.seat]);
+    }
+
+    stat(player, view) {
+        const place = view.finished.indexOf(player.nickname);
+
+        if (place >= 0) return PLACES[place];
+
+        return `${player.finished}/4 home`;
+    }
+
+    resultReason(view) {
+        return view.finished.length > 1 ? `Then ${view.finished.slice(1).join(", ")}` : "First with all four pieces home";
+    }
+
+    status(view) {
+        if (!this.myTurn(view)) return view.turnState === ROLL ? `${view.currentTurn} is about to roll` : `${view.currentTurn} picks a piece`;
+
+        if (view.turnState === ROLL) return "Your turn, roll the dice";
+
+        const canEnter = view.dice === 6 && view.players[this.seat(view)].pieces.some((piece) => piece.state === HOME);
+
+        return canEnter ? "Pick a piece to move or bring out" : "Pick a piece to move";
+    }
+
+    controls(view) {
+        if (view.gameOver) return [];
+
+        const face = view.dice || "blank";
+
+        return [
+            h(
+                "div",
+                { class: "dice-row" },
+                h("img", { class: "dice", src: `games/ludo/web/art/dice-${face}.svg`, alt: view.dice ? `Last roll ${view.dice}` : "Not rolled yet", width: 56, height: 56 }),
+                h("p", { class: "dice-note" }, this.note),
+            ),
+            h(
+                "button",
+                { id: "roll", class: "btn btn--primary btn--wide", disabled: !this.myTurn(view) || view.turnState !== ROLL, onclick: () => this.send("roll") },
+                "Roll",
+            ),
+        ];
     }
 }
-
-window.renderer = null;
