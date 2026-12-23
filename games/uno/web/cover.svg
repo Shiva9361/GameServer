@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280"><rect width="400" height="280" fill="#2f5a4a"/>
+<g transform="translate(200 390) rotate(-34) translate(0 -230)">
+<rect x="-62" y="-93" width="130" height="192" rx="18" fill="#000" opacity="0.18"/>
+<rect x="-65" y="-97" width="130" height="194" rx="18" fill="#f0e6d2"/><rect x="-56" y="-88" width="112" height="176" rx="11" fill="#4a82c4"/>
+<ellipse rx="44" ry="74" transform="rotate(24)" fill="#f0e6d2"/>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="84" text-anchor="middle" y="29" fill="#335f94">7</text>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="28" x="-46" y="-60" fill="#fff">7</text></g><g transform="translate(200 390) rotate(-11) translate(0 -230)">
+<rect x="-62" y="-93" width="130" height="192" rx="18" fill="#000" opacity="0.18"/>
+<rect x="-65" y="-97" width="130" height="194" rx="18" fill="#f0e6d2"/><rect x="-56" y="-88" width="112" height="176" rx="11" fill="#4f9457"/>
+<ellipse rx="44" ry="74" transform="rotate(24)" fill="#f0e6d2"/>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="84" text-anchor="middle" y="29" fill="#39703f">2</text>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="28" x="-46" y="-60" fill="#fff">2</text></g><g transform="translate(200 390) rotate(12) translate(0 -230)">
+<rect x="-62" y="-93" width="130" height="192" rx="18" fill="#000" opacity="0.18"/>
+<rect x="-65" y="-97" width="130" height="194" rx="18" fill="#f0e6d2"/><rect x="-56" y="-88" width="112" height="176" rx="11" fill="#e5b43f"/>
+<ellipse rx="44" ry="74" transform="rotate(24)" fill="#f0e6d2"/>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="84" text-anchor="middle" y="29" fill="#9a6e0c">+2</text>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="28" x="-46" y="-60" fill="#fff">+2</text></g><g transform="translate(200 390) rotate(35) translate(0 -230)">
+<rect x="-62" y="-93" width="130" height="192" rx="18" fill="#000" opacity="0.18"/>
+<rect x="-65" y="-97" width="130" height="194" rx="18" fill="#f0e6d2"/><rect x="-56" y="-88" width="112" height="176" rx="11" fill="#cf4f3c"/>
+<ellipse rx="44" ry="74" transform="rotate(24)" fill="#f0e6d2"/>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="84" text-anchor="middle" y="29" fill="#9c3526">4</text>
+<text font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600" font-size="28" x="-46" y="-60" fill="#fff">4</text></g></svg>
