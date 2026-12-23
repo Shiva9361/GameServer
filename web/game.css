@@ -1,0 +1,103 @@
+/* The frame around every board, see game-shell.js. A board is as big as fits next to the panel without scrolling */
+
+.page--game { max-width: 1280px; padding-bottom: 24px; }
+
+.topbar__game { flex: 1; padding-left: 16px; border-left: 1px solid var(--line); color: var(--text-2); font: 500 16px/24px var(--font-body); }
+
+.game {
+    --board: min(100%, calc(100dvh - 104px));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 312px;
+    grid-template-areas: "stage panel" "stage players" "stage extra";
+    grid-template-rows: auto auto 1fr;
+    gap: 16px 32px;
+}
+
+.game__stage { grid-area: stage; display: grid; justify-items: center; align-content: start; min-width: 0; }
+
+.game__panel { grid-area: panel; display: grid; gap: 12px; padding: 20px; border-radius: var(--radius-l); background: var(--card); }
+
+.game__players { grid-area: players; display: grid; gap: 4px; align-content: start; }
+
+.game__extra { grid-area: extra; min-height: 0; }
+
+.status { font: 500 20px/28px var(--font-display); color: var(--text-2); }
+
+.game__panel--mine .status { color: var(--text); }
+
+.result { font: 600 32px/36px var(--font-display); }
+
+.result__reason { color: var(--text-2); }
+
+.result__reason:empty { display: none; }
+
+.player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+}
+
+.player--current { background: var(--raised); border-color: var(--line); }
+
+.player--left { opacity: 0.55; }
+
+.player__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+
+.player__note { flex: none; color: var(--text-3); font-size: 13px; }
+
+.player__stat { margin-left: auto; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.dot { flex: none; width: 16px; height: 16px; border-radius: 50%; }
+
+.dot--red { background: var(--red); }
+.dot--green { background: var(--green); }
+.dot--yellow { background: var(--yellow); }
+.dot--blue { background: var(--blue); }
+
+/* --- boards made of squares --- */
+
+.squares {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    grid-template-rows: repeat(var(--rows), 1fr);
+    width: var(--board);
+    aspect-ratio: var(--cols) / var(--rows);
+}
+
+.cell { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: default; }
+
+.cell:focus-visible { z-index: 2; outline-offset: -3px; outline-width: 3px; }
+
+.cell--can { cursor: pointer; }
+
+@media (max-width: 860px) {
+    .game {
+        --board: min(100%, calc(100dvh - 200px));
+
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "panel" "stage" "players" "extra";
+        grid-template-rows: none;
+        gap: 12px;
+    }
+
+    .page--game { padding: 0 12px 24px; }
+
+    .topbar__game { padding-left: 0; border: 0; }
+
+    .page--game .wordmark { font-size: 0; gap: 0; }
+
+    .page--game .tile { width: 20px; height: 24px; font-size: 14px; }
+
+    .page--game .tiles { gap: 2px; }
+
+    .game__panel { padding: 12px 16px; gap: 8px; }
+
+    .status { font-size: 18px; line-height: 24px; }
+
+    .player { min-height: 40px; padding: 4px 12px; }
+}
