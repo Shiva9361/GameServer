@@ -129,6 +129,10 @@ A game is a module at `games/<id>/web/game.js` that exports a `GameView` class w
 The shell has the top bar, the players, the status, the leave button and the result, the game only brings its board. The methods to
 fill in are listed at the top of `game-shell.js`, `games/reversi/web` is a small example.
 
+On a phone the page is one screen that does not scroll: bar, players, board, and the panel with the buttons at the bottom. The stage
+gets the height that is left and is a size container, so a board uses `var(--board)`, or `cqw` and `cqh`, to fit into it. A game with
+more on the table scrolls inside of the stage. `e2e/phone.spec.js` checks this for every game in five sizes.
+
 - `setup(stage)` creates the board, `draw(view, previous)` shows a view. `previous` is `null` after a page refresh
 - `status(view)` is the line about what is going on
 - `this.send(type, payload)` sends a command
