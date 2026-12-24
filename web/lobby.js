@@ -2,6 +2,7 @@
 
 import { h } from "./dom.js";
 import { playerCount, wordmark } from "./hub.js";
+import { copyText } from "./share.js";
 
 const NICKNAME_KEY = "nickname";
 
@@ -193,16 +194,9 @@ class LobbyView {
             {
                 class: "btn btn--small",
                 onclick: async () => {
-                    try {
-                        await navigator.clipboard.writeText(view.roomID);
+                    const copied = await copyText(view.roomID);
 
-                        copy.textContent = "Copied";
-                    } catch {
-                        // only allowed on https and localhost, the code is right there to read
-                        copy.textContent = "Copy by hand";
-                    }
-
-                    setTimeout(() => (copy.textContent = "Copy"), 1500);
+                    this.app.showToast(copied ? "Code copied" : "The code could not be copied");
                 },
             },
             "Copy",
