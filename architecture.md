@@ -122,6 +122,9 @@ The client shows it as a short message, games do not have to do anything.
 - `POST /api/rooms?nickname=` with the body `{"game": "the id of the game"}` creates a room for that game, the id has to be registered
 - `POST /api/rooms/{room}?nickname=&game=` joins a room. When `game` is sent and the room is playing something else the answer is a 409. A full or started
   room and a nickname that is taken are a 409 too, the text says which
+- Both answer with `game`, `roomID`, `playerID` and `nickname`. "Join with code" on the first page leaves `game` out and opens whatever comes back
+- `/?room={room}` is the link that "Share link" sends, it opens the form to join with the code filled in. The share menu needs https, without it
+  the link is copied
 
 ## The client side of a game
 
