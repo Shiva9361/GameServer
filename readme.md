@@ -17,6 +17,18 @@ The API for developing and adding a new game can be found in the architecture.md
 
 Ludo, UNO, Chess, Snakes & Ladders, Battleship, Connect 4, Checkers, Reversi and Dots & Boxes.
 
+And five that follow the rules of newer board games, with their own names, drawings and texts:
+
+| Here | Plays like | Differences |
+|---|---|---|
+| Lucky Seven | Flip 7 | two players can play it too |
+| Tilework | Azul | |
+| Domino Realms | Kingdomino | |
+| Gem Market | Splendor | card costs are not the original list, but are modelled on it. Patrons are given out automatically |
+| Temple Duel | Onitama | a draw after 100 moves without a capture |
+
+This is a non-commercial hobby project. It is not made, approved or sponsored by the publishers of these games, or of UNO, Connect 4 and Battleship, and all names and trademarks belong to their owners. If you are a publisher and want a game removed, open an issue and we will take it out of the repository.
+
 ## Running it
 
 ```
