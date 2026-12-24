@@ -32,6 +32,8 @@ class App {
         this.banner = document.getElementById("banner");
         this.toast = document.getElementById("toast");
 
+        window.addEventListener("popstate", () => this.back());
+
         window.addEventListener("online", () => {
             if (this.retryTimer) this.connect();
         });
@@ -72,14 +74,45 @@ class App {
         window.scrollTo(0, 0);
     }
 
+    // everything but the list of games has one step in the history, so that the back button of a phone goes to the list
+    step() {
+        if (!history.state?.inside) history.pushState({ inside: true }, "");
+    }
+
+    back() {
+        if (this.goingBack || history.state?.inside || this.current instanceof HubView) {
+            this.goingBack = false;
+
+            return;
+        }
+
+        if (!this.session) {
+            this.showHub();
+
+            return;
+        }
+
+        this.step();
+
+        this.current?.back?.();
+    }
+
     showHub() {
         document.title = "Playloop";
+
+        if (history.state?.inside) {
+            this.goingBack = true;
+
+            history.back();
+        }
 
         this.show(new HubView(this, this.games));
     }
 
     showLobby(game) {
         document.title = `${game.name} - Playloop`;
+
+        this.step();
 
         this.show(new LobbyView(game, this));
     }
@@ -103,6 +136,8 @@ class App {
         }
 
         if (this.session !== session) return; // left while it was loading
+
+        this.step();
 
         this.show(new module.GameView(this, game));
 
