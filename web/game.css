@@ -101,3 +101,8 @@
 
     .player { min-height: 40px; padding: 4px 12px; }
 }
+
+/* buttons that belong together, under the status */
+.btn-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+
+.hint { color: var(--text-2); }
