@@ -9,7 +9,9 @@ const browser = await chromium.launch();
 
 const sizes = {
     desktop: { baseURL: url, viewport: { width: 1280, height: 800 } },
-    phone: { ...devices["Pixel 7"], baseURL: url, viewport: { width: 360, height: 740 }, deviceScaleFactor: 2 },
+    phone: { ...devices["Pixel 7"], baseURL: url, viewport: { width: 393, height: 736 }, deviceScaleFactor: 2 },
+    small: { ...devices["Pixel 7"], baseURL: url, viewport: { width: 360, height: 616 }, deviceScaleFactor: 2 },
+    side: { ...devices["Pixel 7"], baseURL: url, viewport: { width: 800, height: 360 }, deviceScaleFactor: 2 },
 };
 
 const only = process.argv.slice(4);
