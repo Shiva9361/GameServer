@@ -107,10 +107,10 @@
 
 .gm-take__gems { display: flex; gap: 4px; }
 
-@media (max-width: 860px) {
-    .gm { gap: 12px; }
+@media (max-width: 860px), (max-height: 500px) {
+    .gm { gap: 8px; }
 
-    .gm-table { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 8px; }
+    .gm-table { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
 
     .gm-patrons { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 
@@ -126,7 +126,7 @@
 
     .gm-row { grid-template-columns: 32px repeat(4, minmax(0, 1fr)); gap: 4px; }
 
-    .gm-card, .gm-deck { aspect-ratio: auto; height: 104px; min-height: 0; max-height: none; padding: 4px; border-width: 2px; }
+    .gm-card, .gm-deck { aspect-ratio: auto; height: clamp(78px, (100cqh - 246px) / 3, 128px); min-height: 0; max-height: none; padding: 4px; border-width: 2px; }
 
     .gm-row .gm-deck__dots { flex-direction: column; align-items: center; }
 
@@ -142,11 +142,15 @@
 
     .gm-bank { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 
-    .gm-pile { flex-direction: column; gap: 2px; padding: 6px 2px; border-radius: 12px; }
+    .gm-pile { justify-content: center; gap: 4px; min-height: 44px; padding: 4px 2px; border-radius: 12px; }
 
-    .gm-pile .gm-gem { width: 30px; height: 30px; }
+    .gm-pile .gm-gem { width: 26px; height: 26px; }
 
     .gm-player { padding: 8px; }
+
+    .gm-player .gm-own { flex-wrap: nowrap; gap: 3px; }
+
+    .gm-player .gm-own :is(.gm-gem, .gm-own__cards) { width: 16px; }
 
     .gm-player .gm-card--small { height: 60px; }
 }
