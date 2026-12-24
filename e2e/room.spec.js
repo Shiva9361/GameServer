@@ -41,7 +41,7 @@ test("lobby, who is who, who can join and what happens when the host leaves", as
     await expect(seats(guest)).toHaveText(["Mayahost", "<b>Kofi</b>you"]);
 
     await host.getByRole("button", { name: "Leave room" }).click();
-    await expect(host.locator(".box")).toHaveCount(9);
+    await expect(host.locator(".box")).toHaveCount(14);
     await expect(seats(guest)).toHaveText(["<b>Kofi</b>you, host"]);
 
     // expected: the refused join is logged by the browser itself
@@ -75,13 +75,13 @@ test("leaving a running game needs a second click and gives the win to the other
     await expect(two.locator(".result")).toHaveCount(0);
     await one.getByRole("button", { name: "Give up and leave" }).click();
 
-    await expect(one.locator(".box")).toHaveCount(9);
+    await expect(one.locator(".box")).toHaveCount(14);
     await expect(two.locator(".result")).toHaveText("You win");
     await expect(two.locator(".result__reason")).toHaveText("The other side left the game");
 
     // and it does not come back after a refresh
     await one.reload();
-    await expect(one.locator(".box")).toHaveCount(9);
+    await expect(one.locator(".box")).toHaveCount(14);
 
     expect(errors).toEqual([]);
 });
@@ -193,7 +193,7 @@ test("the hub and the lobby fit the screen", async ({ browser, contextOptions })
     const extra = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
     await page.goto("/");
-    await expect(page.locator(".box")).toHaveCount(9);
+    await expect(page.locator(".box")).toHaveCount(14);
     expect(await extra()).toBeLessThanOrEqual(0);
 
     await enter(page, "uno", "A nickname with 18");
@@ -213,7 +213,7 @@ for (const file of ["main.js", "dom.js", "main.css"]) {
 
         await page.unroute(`**/${file}`);
         await page.getByRole("button", { name: "Reload" }).click();
-        await expect(page.locator(".box")).toHaveCount(9);
+        await expect(page.locator(".box")).toHaveCount(14);
         await expect(page.getByRole("alert")).toBeHidden();
     });
 }

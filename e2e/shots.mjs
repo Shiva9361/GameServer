@@ -12,7 +12,9 @@ const sizes = {
     phone: { ...devices["Pixel 7"], baseURL: url, viewport: { width: 360, height: 740 }, deviceScaleFactor: 2 },
 };
 
-const games = { ludo: 4, uno: 3, chess: 2, snakes: 4, battleship: 2, connect4: 2, checkers: 2, reversi: 2, dotsboxes: 3 };
+const only = process.argv.slice(4);
+
+const games = { ludo: 4, uno: 3, chess: 2, snakes: 4, battleship: 2, connect4: 2, checkers: 2, reversi: 2, dotsboxes: 3, lucky: 4, tilework: 3, realms: 3, gems: 3, temple: 2 };
 
 const errors = [];
 
@@ -27,7 +29,7 @@ await Promise.all(
         await page.screenshot({ path: `${folder}/${size}-lobby.png` });
         await context.close();
 
-        for (const [game, count] of Object.entries(games)) {
+        for (const [game, count] of Object.entries(games).filter(([id]) => !only.length || only.includes(id))) {
             const pages = await startGame(browser, options, game, count, errors);
             if (game === "battleship") await pages[0].screenshot({ path: `${folder}/${size}-battleship-placing.png` });
             for (let i = 0; i < 40; i++) for (const p of pages) await act(p, game);

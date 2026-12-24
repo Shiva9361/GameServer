@@ -7,7 +7,7 @@ import { enter, roomCode } from "./helpers.js";
 
 const [url = "http://127.0.0.1:8080", pace = "1200", only] = process.argv.slice(2);
 
-const games = { ludo: 4, uno: 4, chess: 2, snakes: 4, battleship: 2, connect4: 2, checkers: 2, reversi: 2, dotsboxes: 3 };
+const games = { ludo: 4, uno: 4, chess: 2, snakes: 4, battleship: 2, connect4: 2, checkers: 2, reversi: 2, dotsboxes: 3, lucky: 4, tilework: 3, realms: 3, gems: 3, temple: 2 };
 const names = ["You", "Kofi", "Ines", "Tom"];
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));

@@ -31,7 +31,7 @@ async function playOut(pages, game, until = async () => false) {
     }
 }
 
-const games = { ludo: 2, uno: 3, snakes: 4, battleship: 2, connect4: 2, checkers: 2, reversi: 2, dotsboxes: 3 };
+const games = { ludo: 2, uno: 3, snakes: 4, battleship: 2, connect4: 2, checkers: 2, reversi: 2, dotsboxes: 3, lucky: 4, tilework: 3, realms: 3, gems: 3, temple: 2 };
 
 for (const [game, count] of Object.entries(games)) {
     test(`${game} from start to finish`, async ({ browser, contextOptions }) => {
@@ -71,7 +71,7 @@ for (const [game, count] of Object.entries(games)) {
         expect(winners).toBe([...others][0] === "It is a draw" ? 0 : 1);
 
         await pages[0].getByRole("button", { name: "Back to games" }).click();
-        await expect(pages[0].locator(".box")).toHaveCount(9);
+        await expect(pages[0].locator(".box")).toHaveCount(14);
 
         expect(errors).toEqual([]);
 

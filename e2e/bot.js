@@ -40,6 +40,25 @@ export async function act(page, game) {
             return (await clickOne(page, "#place-fleet")) || (await clickOne(page, ".bs-sea:first-child .cell--can"));
         case "checkers":
             return (await clickOne(page, ".ck-target")) || (await clickOne(page, ".ck-movable"));
+        case "lucky":
+            return (await clickOne(page, "#deal")) || (await clickOne(page, ".lk-target")) || (await clickOne(page, Math.random() < 0.35 ? "#hit, #stay" : "#hit"));
+        case "tilework":
+            return (await clickOne(page, "button.tw-line--can")) || (await clickOne(page, "button.tw-floor--can")) || (await clickOne(page, ".tw-pick"));
+        case "temple":
+            return (await clickOne(page, "button.tp-card--choice")) || (await clickOne(page, ".tp-target")) || (await clickOne(page, ".tp-board .cell--can")) || clickOne(page, "button.tp-card");
+        case "realms":
+            if (Math.random() < 0.3) await clickOne(page, "#turn");
+
+            return (await clickOne(page, "#place, #discard")) || (await clickOne(page, ".rl-slot--can")) || (await clickOne(page, ".rl-mine .cell--can"));
+        case "gems":
+            if (await clickOne(page, "#buy, #take, #pass, .gm-own--return")) return true;
+
+            if (await clickOne(page, "button.gm-card--can:not(.gm-card--on)")) return true;
+
+            // what was picked does not lead anywhere, gems that are complete can be taken above
+            if (Math.random() < 0.1 && (await clickOne(page, "#reserve"))) return true;
+
+            return clickOne(page, Math.random() < 0.85 ? ".gm-pile:not(.gm-pile--on)" : ".gm-rows button");
         case "chess":
             if (await clickOne(page, ".ch-promotion:not([hidden]) button")) return true;
 
