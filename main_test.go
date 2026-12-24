@@ -320,7 +320,7 @@ func TestStaticFiles(t *testing.T) {
 	}
 
 	paths := map[string]int{
-		"/": 200, "/main.js": 200, "/main.css": 200, "/icon.svg": 200, "/healthz": 200, "/fonts/Inter_18pt-Regular.ttf": 200,
+		"/": 200, "/main.js": 200, "/main.css": 200, "/icon.svg": 200, "/app.webmanifest": 200, "/icon-192.png": 200, "/icon-512.png": 200, "/icon-maskable.png": 200, "/healthz": 200, "/fonts/Inter_18pt-Regular.ttf": 200,
 		// neither the source nor a listing is for visitors
 		"/games/chess/game.go": 404, "/games/": 404, "/games/chess/web/": 404, "/fonts/": 404, "/nope": 404, "/main.go": 404, "/.env": 404,
 	}

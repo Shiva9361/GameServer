@@ -34,7 +34,7 @@ import (
 
 // Only what the browser needs goes into the binary. A font has to be listed here before the css can use it
 //
-//go:embed web/*.html web/*.js web/*.css web/*.svg
+//go:embed web/*.html web/*.js web/*.css web/*.svg web/*.png web/*.webmanifest
 //go:embed web/fonts/Baloo2-Medium.ttf web/fonts/Baloo2-SemiBold.ttf
 //go:embed web/fonts/Inter_18pt-Regular.ttf web/fonts/Inter_18pt-Medium.ttf web/fonts/Inter_18pt-SemiBold.ttf
 //go:embed games/*/web
@@ -121,6 +121,9 @@ func staticFiles(files fs.FS) (http.Handler, error) {
 		}
 		w.Header().Set("ETag", etag)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		if strings.HasSuffix(path, ".webmanifest") {
+			w.Header().Set("Content-Type", "application/manifest+json") // not known to every system
+		}
 		if strings.HasPrefix(path, "/fonts/") {
 			w.Header().Set("Cache-Control", "public, max-age=604800")
 		} else {
