@@ -74,10 +74,16 @@
 
 .lk-note { min-height: 22px; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) {
     .lk-table { grid-template-columns: 1fr; padding: 8px; gap: 8px; }
 
-    .lk-row { padding: 8px 12px 12px; gap: 8px; }
+    .lk-targets { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+
+    .lk-target { min-width: 0; padding: 8px; overflow: hidden; text-overflow: ellipsis; }
+
+    .lk-row:not(.lk-row--mine) .lk-seven { display: none; }
+
+    .lk-row { padding: 4px 12px 8px; gap: 4px; }
 
     .lk-row--mine .lk-card { width: 52px; height: 72px; font-size: 32px; }
 
