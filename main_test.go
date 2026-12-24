@@ -250,8 +250,8 @@ func gameList(t *testing.T, base string) []gameserver.GameMetadata {
 func TestEveryGameOverTheNetwork(t *testing.T) {
 	_, base := startServer(t, nil)
 	games := gameList(t, base)
-	if len(games) != 10 {
-		t.Fatalf("expected 10 games, got %d", len(games))
+	if len(games) != 11 {
+		t.Fatalf("expected 11 games, got %d", len(games))
 	}
 	for _, game := range games {
 		for _, seats := range []int{game.MinPlayers, game.MaxPlayers} {
