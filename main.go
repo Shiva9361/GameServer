@@ -26,6 +26,7 @@ import (
 	"github.com/Shiva9361/GameServer/games/realms"
 	"github.com/Shiva9361/GameServer/games/reversi"
 	"github.com/Shiva9361/GameServer/games/snakes"
+	"github.com/Shiva9361/GameServer/games/temple"
 	"github.com/Shiva9361/GameServer/games/tilework"
 	"github.com/Shiva9361/GameServer/games/uno"
 	"github.com/Shiva9361/GameServer/gameserver"
@@ -52,6 +53,7 @@ func registerGames(server *gameserver.Server) {
 	server.RegisterGame(checkers.Metadata, func() gameserver.Game { return checkers.NewGame() })
 	server.RegisterGame(reversi.Metadata, func() gameserver.Game { return reversi.NewGame() })
 	server.RegisterGame(gems.Metadata, func() gameserver.Game { return gems.NewGame() })
+	server.RegisterGame(temple.Metadata, func() gameserver.Game { return temple.NewGame() })
 	server.RegisterGame(dotsboxes.Metadata, func() gameserver.Game { return dotsboxes.NewGame() })
 }
 

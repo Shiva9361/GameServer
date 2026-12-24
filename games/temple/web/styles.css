@@ -1,0 +1,64 @@
+.tp { --board: min(100%, calc(100dvh - 104px)); display: grid; grid-template-columns: 220px minmax(0, min(100%, calc(100dvh - 104px))); grid-template-areas: "theirs board" "spare board" "mine board"; grid-template-rows: auto 1fr auto; justify-content: center; gap: 12px 24px; width: 100%; }
+
+.tp-board { grid-area: board; gap: 4px; width: 100%; padding: 12px; border-radius: var(--radius-l); background: #7a5f45; }
+
+.tp-board .cell { border-radius: 6px; background: #e2d3b4; }
+
+.tp-board .cell svg { position: absolute; inset: 4%; width: 92%; height: 92%; }
+
+.tp-board .tp-temple { background: #d0ae7c; box-shadow: inset 0 0 0 4px #a8763f; }
+
+.tp-board .tp-last { background: #dfc27a; }
+
+.tp-board .tp-from { box-shadow: inset 0 0 0 4px var(--brass); background: #efd99f; }
+
+.tp-target::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: #2f6f56; box-shadow: 0 0 0 3px var(--ivory); }
+
+/* a capture, the piece stays visible */
+.tp-target:has(svg)::after { inset: 4%; border: 5px solid #2f6f56; border-radius: 6px; background: transparent; box-shadow: none; }
+
+.tp-hand { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.tp-hand--theirs { grid-area: theirs; }
+
+.tp-hand--mine { grid-area: mine; }
+
+.tp-hand--spare { grid-area: spare; align-content: center; justify-items: center; grid-template-columns: 106px; justify-content: center; gap: 4px; }
+
+.tp-spare__label { color: var(--text-2); font-size: 14px; }
+
+.tp-card { display: grid; gap: 4px; justify-items: center; width: 100%; padding: 8px 10px 10px; border: 2px solid transparent; border-radius: 10px; background: var(--ivory); color: var(--ink); }
+
+.tp-card__name { font: 600 16px/20px var(--font-display); }
+
+.tp-card__steps { width: 100%; max-width: 88px; }
+
+/* they sit on the other side of the table */
+.tp-hand--theirs .tp-card__steps { transform: rotate(180deg); }
+
+.tp-hand--theirs .tp-card, .tp-hand--spare .tp-card { background: #d8ccb2; }
+
+.tp-card--on, .tp-card--choice { border-color: var(--brass); background: #ffe9b0; }
+
+@media (max-width: 860px) {
+    .tp { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "theirs" "board" "mine"; gap: 8px; }
+
+    .tp-board { padding: 8px; }
+
+    /* the next card stands with the own ones, that is where it goes */
+    .tp-hand--mine { grid-template-columns: repeat(3, 1fr); }
+
+    .tp-hand--theirs { grid-template-columns: repeat(3, 1fr); }
+
+    .tp-hand--spare { grid-area: mine; justify-self: end; align-self: start; width: calc((100% - 16px) / 3); grid-template-columns: 1fr; position: relative; }
+
+    .tp-spare__label { position: absolute; bottom: -18px; font-size: 12px; line-height: 16px; }
+
+    .tp { padding-bottom: 16px; }
+
+    .tp-card { padding: 4px 4px 6px; }
+
+    .tp-card__name { font-size: 14px; line-height: 18px; }
+
+    .tp-card__steps { max-width: 64px; }
+}
