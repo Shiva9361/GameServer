@@ -1,6 +1,6 @@
 // renderer.js
 
-import { h } from "../../../dom.js";
+import { calm, h } from "../../../dom.js";
 
 export const NAMES = ["blue", "yellow", "red", "dark", "green"];
 
@@ -30,6 +30,12 @@ export class Workshop {
         this.mats = h("div", { class: "tw-mats" });
 
         stage.append(h("div", { class: "tw" }, this.market, this.mats));
+    }
+
+    show(part) {
+        const target = part === "mats" ? this.mats.firstElementChild : this.market;
+
+        target?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
     }
 
     render(view, seat, selected) {

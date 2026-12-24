@@ -71,22 +71,22 @@
 
 .tw-others .tw-tile--marker { font-size: 12px; }
 
-@media (max-width: 860px) {
-    .tw { gap: 12px; }
+@media (max-width: 860px), (max-height: 500px) {
+    .tw { gap: 8px; }
 
-    .tw-market { padding: 12px 8px; gap: 12px; }
+    .tw-market { padding: 8px; gap: 8px; }
 
     .tw-plates { gap: 8px; }
 
-    .tw-plate { width: calc((100% - 24px) / 4); padding: 7px; gap: 3px; }
+    .tw-plate { width: 76px; padding: 5px; gap: 4px; border-radius: 16px; }
 
     .tw-centre .tw-pick, .tw-market .tw-tile--marker { width: 36px; }
 
     .tw-mats { grid-template-columns: minmax(0, 1fr); }
 
-    .tw-mat--big { --t: min(27px, 6.9vw); padding: 12px 8px; }
+    .tw-mat--big { --t: min(27px, 6.9vw); gap: 1px; padding: 4px 8px 6px; }
 
-    .tw-line { min-height: 36px; align-items: center; }
+    .tw-line { min-height: 34px; align-items: center; }
 
     .tw-others { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 }

@@ -26,8 +26,11 @@ export class GameView extends GameShell {
         });
     }
 
-    draw(view) {
+    draw(view, previous) {
         this.selected = null;
+
+        // on a small screen the plates and the wall are not both in sight, show what is needed next
+        if (previous && this.myTurn(view) && !this.myTurn(previous)) this.workshop.show("market");
 
         this.workshop.render(view, this.seat(view), null);
     }
@@ -36,6 +39,8 @@ export class GameView extends GameShell {
         this.workshop.render(this.view, this.seat(), this.selected);
 
         this.renderPanel();
+
+        this.workshop.show(this.selected ? "mats" : "market");
     }
 
     marker(player) {
