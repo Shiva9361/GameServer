@@ -61,10 +61,10 @@
 
 .rl-held .rl-domino { flex: none; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px) and (orientation: portrait) {
     .rl { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
-    .rl-realm { width: min(100%, calc((100dvh - 250px) * var(--cols) / var(--rows))); padding: 6px; }
+    .rl-realm { width: min(100%, max(min(80cqw, 100cqh * var(--cols) / var(--rows)), (100cqh - 210px) * var(--cols) / var(--rows))); padding: 6px; }
 
     .rl-lines { grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -83,4 +83,14 @@
     .rl-held .rl-domino { width: 72px; }
 
     .rl-held .rl-domino--tall { width: 36px; }
+}
+
+@media (max-width: 860px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+    .rl { grid-template-columns: minmax(0, 1fr) 190px; gap: 12px; }
+
+    .rl-realm { width: min(100%, calc(100cqh * var(--cols) / var(--rows))); padding: 6px; }
+
+    .rl-slot { grid-template-columns: 18px 1fr 26px; gap: 4px; padding: 4px; min-height: 48px; }
+
+    .rl-king { width: 26px; height: 26px; font-size: 13px; }
 }

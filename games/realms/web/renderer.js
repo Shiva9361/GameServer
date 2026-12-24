@@ -1,7 +1,7 @@
 // renderer.js
 
 import { COLOURS } from "../../../game-shell.js";
-import { h } from "../../../dom.js";
+import { calm, h } from "../../../dom.js";
 
 export const LANDS = ["", "field", "forest", "lake", "meadow", "marsh", "mine", "castle"];
 
@@ -39,6 +39,13 @@ export class Table {
         this.others = h("div", { class: "rl-others" });
 
         stage.append(h("div", { class: "rl" }, this.mine, h("div", { class: "rl-side" }, this.lines, this.others)));
+    }
+
+    // on a phone the realm and the dominoes to pick from are not both in sight
+    show(part) {
+        const target = part === "pick" ? this.lines : this.mine;
+
+        target.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
     }
 
     render(view, { seat, places, ghost, dir, piece, canPick }) {

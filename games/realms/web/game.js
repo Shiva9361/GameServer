@@ -30,6 +30,9 @@ export class GameView extends GameShell {
         const places = (this.view.legalMoves ?? []).filter((move) => move.dir === this.dir);
 
         this.table.render(this.view, { seat: this.seat(), places, ghost: this.ghost, dir: this.dir, piece: this.myTurn() && this.view.step === "place" ? this.current() : null, canPick: this.myTurn() && this.view.step === "pick" });
+
+        // every time, because drawing again stops a scroll that is still on its way
+        if (this.myTurn()) this.table.show(this.view.step);
     }
 
     refresh() {
