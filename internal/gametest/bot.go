@@ -69,6 +69,8 @@ func Next(gameID string, data []byte, nickname string, rng *rand.Rand) *gameserv
 	}
 
 	switch gameID {
+	case "lucky", "tilework", "realms", "gems", "temple":
+		return nextModern(gameID, data, v.LegalMoves, rng)
 	case "ludo":
 		if v.TurnState == 0 {
 			return command("roll", nil)
