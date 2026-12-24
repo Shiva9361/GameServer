@@ -6,12 +6,19 @@ import { writeFileSync } from "node:fs";
 import "./resolve.mjs";
 
 const { hull } = await import("../games/battleship/web/renderer.js");
+const { cut } = await import("../games/gems/web/renderer.js");
+const { land } = await import("../games/realms/web/renderer.js");
+const { piece } = await import("../games/temple/web/renderer.js");
+const { ART } = await import("../games/tilework/web/renderer.js");
 const { boardArt } = await import("../games/snakes/web/renderer.js");
 
 const C = {
     red: "#cf4f3c", redDark: "#9c3526", green: "#4f9457", greenDark: "#39703f", yellow: "#e5b43f", yellowDark: "#b98a24", blue: "#4a82c4", blueDark: "#335f94",
     ivory: "#f0e6d2", ivoryDark: "#cbbd9f", ink: "#2a231a",
 };
+
+// puts one of the drawings of a game somewhere on the cover
+const place = (svg, x, y, size) => svg.replace("<svg ", `<svg x="${x}" y="${y}" width="${size}" height="${size}" `);
 
 const FONT = `font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="600"`;
 
@@ -98,6 +105,64 @@ const covers = {
             ${ship(36, 52, 5, 0, 1.4)}${ship(292, 118, 3, 90, 1.4)}${ship(68, 220, 2, 0, 1.4)}
             <g fill="none" stroke="${C.ivory}" stroke-width="4"><circle cx="196" cy="140" r="12"/><circle cx="196" cy="252" r="12"/><circle cx="364" cy="28" r="12"/></g>
             <g><circle cx="140" cy="80" r="26" fill="${C.yellow}"/><path d="M140 44l9 20 20-9-9 20 20 9-20 7 8 21-20-10-8 20-8-20-21 9 9-20-20-8 20-8-9-20 20 9z" fill="${C.red}"/><circle cx="140" cy="82" r="11" fill="${C.yellow}"/></g>`;
+    },
+
+    lucky() {
+        const card = (x, y, turn, colour, text, face = C.ivory) => `<g transform="translate(${x} ${y}) rotate(${turn})">
+            <rect x="-52" y="-72" width="112" height="154" rx="14" fill="#000" opacity="0.2"/><rect x="-56" y="-77" width="112" height="154" rx="14" fill="#fffaf0"/><rect x="-49" y="-70" width="98" height="140" rx="9" fill="${face}"/>
+            ${text.startsWith("<") ? text : `<text ${FONT} font-size="86" text-anchor="middle" y="29" fill="${colour}">${text}</text>`}</g>`;
+
+        const heart = `<path transform="translate(-50 -48) scale(2.500)" d="M20 33C8 24 6 18 6 14a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 4-2 10-14 19z" fill="${C.ivory}"/>`;
+
+        return `<rect width="400" height="280" fill="#6d3b35"/><path d="M0 214H400V280H0z" fill="#572e2a"/>
+            ${card(44, 176, -9, "#3d6fae", "12")}${card(136, 150, -4, "#3a7643", "9")}${card(330, 92, 13, C.ink, heart, "#b5453a")}${card(232, 166, 5, "#a8412f", "7")}${card(352, 220, 17, C.ink, "\u00d72", C.yellow)}`;
+    },
+
+    tilework() {
+        const fill = ["#3d6fae", "#d59a24", "#b9452f", "#38322b", "#3d8a68"];
+
+        const tile = (color, x, y, ghost) => `<g transform="translate(${x} ${y})" ${ghost ? 'opacity="0.2"' : ""}>${ghost ? "" : `<rect x="3" y="7" width="82" height="82" rx="13" fill="#000" opacity="0.22"/>`}<rect width="82" height="82" rx="13" fill="${fill[color]}"/>
+            ${ghost ? "" : `<path d="M0 69v0a13 13 0 0 0 13 13h56a13 13 0 0 0 13-13v-5a13 13 0 0 1-13 13H13A13 13 0 0 1 0 64z" fill="#000" opacity="0.25"/>`}<g transform="scale(2.050)">${ART[color]}</g></g>`;
+
+        const wall = range(4).flatMap((row) => range(6).map((col) => tile((col - row + 10) % 5, col * 90 - 34, row * 90 - 36, [1, 4, 8, 11, 15, 18, 20, 21, 23].includes(row * 6 + col))));
+
+        return `<rect width="400" height="280" fill="#dccfb2"/>${wall.join("")}<g transform="translate(224 96) rotate(16)">${tile(2, 0, 0)}</g>`;
+    },
+
+    realms() {
+        const map = [[1, 1, 2, 2, 3], [1, 7, 3, 3, 3], [4, 4, 5, 0, 0], [4, 6, 5, 2, 0]];
+
+        const crowns = { "0:1": 1, "1:4": 2, "2:0": 1, "3:1": 3 };
+
+        const cells = map.flatMap((row, r) =>
+            row.map((kind, c) => (kind ? place(land({ land: kind, crowns: crowns[`${r}:${c}`] ?? 0 }), c * 84 - 8, r * 84 - 26, 81) : `<rect x="${c * 84 - 8}" y="${r * 84 - 26}" width="81" height="81" rx="4" fill="#4b5c43"/>`)),
+        );
+
+        return `<rect width="400" height="280" fill="#3b4a35"/>${cells.join("")}
+            <g transform="translate(236 150) rotate(-11)"><rect x="5" y="10" width="166" height="86" rx="10" fill="#000" opacity="0.3"/><rect x="-4" y="-4" width="170" height="89" rx="10" fill="${C.ivory}"/>${place(land({ land: 5, crowns: 2 }), 0, 0, 81)}${place(land({ land: 6, crowns: 0 }), 81, 0, 81)}</g>`;
+    },
+
+    gems() {
+        const gem = (color, x, y, size, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn})"><ellipse cx="4" cy="${size * 0.42}" rx="${size * 0.42}" ry="${size * 0.12}" fill="#000" opacity="0.25"/>${place(cut(color), -size / 2, -size / 2, size)}</g>`;
+
+        return `<rect width="400" height="280" fill="#2f4a3f"/><path d="M0 196C90 160 290 160 400 196V280H0z" fill="#263d34"/>
+            ${gem(4, 66, 78, 92, -10)}${gem(0, 176, 66, 96, 6)}${gem(1, 300, 84, 116, -8)}${gem(3, 92, 192, 128, 8)}${gem(2, 220, 186, 122, -6)}${gem(5, 338, 204, 100, 12)}`;
+    },
+
+    temple() {
+        const cells = range(4).flatMap((row) => range(5).map((col) => `<rect x="${col * 96 - 30}" y="${row * 96 - 40}" width="90" height="90" rx="9" fill="${row === 1 && col === 2 ? "#d0ae7c" : "#e2d3b4"}"/>`));
+
+        const steps = [[1, 0], [0, 1], [2, 1], [1, 2]];
+
+        const card = range(9).map((i) => {
+            const [x, y] = [i % 3, Math.floor(i / 3)];
+
+            return `<rect x="${x * 26 + 13}" y="${y * 26 + 16}" width="22" height="22" rx="4" fill="${i === 4 ? C.ink : steps.some(([a, b]) => a === x && b === y) ? "#8c5a2b" : "#d9c9a6"}"/>`;
+        });
+
+        return `<rect width="400" height="280" fill="#7a5f45"/><g transform="rotate(-5 200 140)">${cells.join("")}</g>
+            ${place(piece("blue", false), 214, -12, 112)}${place(piece("blue", true), 288, 28, 132)}${place(piece("red", true), 18, 44, 216)}
+            <g transform="translate(286 172) rotate(12)"><rect x="4" y="6" width="102" height="112" rx="12" fill="#000" opacity="0.25"/><rect width="102" height="108" rx="12" fill="${C.ivory}"/>${card.join("")}</g>`;
     },
 
     connect4() {
