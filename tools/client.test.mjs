@@ -9,6 +9,12 @@ const { centre } = await import("../games/snakes/web/renderer.js");
 const { START_INDEX, piecePosition } = await import("../games/ludo/web/geometry.js");
 const { compareCards } = await import("../games/uno/web/card.js");
 
+const { STEPS } = await import("../games/realms/web/renderer.js");
+
+test("a domino turns the same way as in board.go", () => {
+    assert.deepEqual(STEPS, [[0, 1], [1, 0], [0, -1], [-1, 0]]);
+});
+
 test("random fleets are always legal", () => {
     for (let i = 0; i < 500; i++) {
         const fleet = randomFleet([5, 4, 3, 3, 2]);
