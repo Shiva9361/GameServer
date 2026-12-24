@@ -236,3 +236,39 @@ test("a game that does not load can be reloaded without losing the seat", async 
 
     expect(errors).toEqual([]);
 });
+
+test("a code is enough to join, whatever the room is playing", async ({ browser, contextOptions }) => {
+    const host = await newPlayer(browser, contextOptions, errors);
+    const guest = await newPlayer(browser, contextOptions, errors);
+
+    await enter(host, "reversi", "Maya");
+
+    await guest.goto("/");
+    await guest.getByRole("button", { name: "Join with code" }).click();
+    await guest.getByLabel("Nickname").fill("Kofi");
+    await guest.getByLabel("Room code").fill((await roomCode(host)).toLowerCase());
+    await guest.getByLabel("Room code").press("Enter");
+
+    await expect(guest.locator(".lobby__title")).toHaveText("Reversi");
+    await expect(guest.locator(".seat:not(.seat--open)")).toHaveText(["Mayahost", "Kofiyou"]);
+
+    await host.getByRole("button", { name: "Start game" }).click();
+    await expect(guest.locator(".rv-board")).toBeVisible();
+
+    expect(errors).toEqual([]);
+});
+
+test("a wrong code keeps the form, back goes to the games", async ({ browser, contextOptions }) => {
+    const page = await newPlayer(browser, contextOptions, []);
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Join with code" }).click();
+    await page.getByLabel("Nickname").fill("Kofi");
+    await page.getByLabel("Room code").fill("ZZZZZZ");
+    await page.getByRole("button", { name: "Join room" }).click();
+    await expect(page.getByRole("alert")).toHaveText("Room not found");
+    await expect(page.getByLabel("Room code")).toHaveValue("ZZZZZZ");
+
+    await page.goBack();
+    await expect(page.locator(".box")).toHaveCount(14);
+});

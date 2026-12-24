@@ -21,7 +21,12 @@ class HubView {
             h(
                 "div",
                 { class: "page page--hub" },
-                h("header", { class: "topbar" }, wordmark()),
+                h(
+                    "header",
+                    { class: "topbar" },
+                    wordmark(),
+                    h("button", { class: "btn btn--primary", onclick: () => this.app.showJoin() }, "Join with code"),
+                ),
                 h(
                     "section",
                     { class: "hero" },

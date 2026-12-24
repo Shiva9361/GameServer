@@ -15,10 +15,11 @@ export function codeTiles(code) {
 }
 
 class LobbyView {
+    // without a game this is only the form to join a room, whatever it is playing
     constructor(game, app) {
         this.game = game;
         this.app = app;
-        this.mode = "create";
+        this.mode = game ? "create" : "join";
     }
 
     mount(root) {
@@ -33,13 +34,13 @@ class LobbyView {
                 h("header", { class: "topbar" }, wordmark()),
                 h(
                     "div",
-                    { class: "lobby" },
+                    { class: `lobby${this.game ? "" : " lobby--join"}` },
                     h(
                         "div",
                         { class: "lobby__game" },
-                        h("img", { class: "lobby__cover", src: `games/${this.game.id}/web/cover.svg`, alt: "", width: 400, height: 280 }),
-                        h("h1", { class: "lobby__title" }, this.game.name),
-                        h("p", { class: "lobby__tagline" }, `${this.game.tagline}, ${playerCount(this.game)}`),
+                        this.game && h("img", { class: "lobby__cover", src: `games/${this.game.id}/web/cover.svg`, alt: "", width: 400, height: 280 }),
+                        h("h1", { class: "lobby__title" }, this.game?.name ?? "Join a room"),
+                        h("p", { class: "lobby__tagline" }, this.game ? `${this.game.tagline}, ${playerCount(this.game)}` : "The code finds the game by itself"),
                     ),
                     this.panel,
                 ),
@@ -127,7 +128,7 @@ class LobbyView {
                     submit.disabled = true;
 
                     try {
-                        if (joining) await this.app.joinRoom(this.game.id, this.code, this.nickname);
+                        if (joining) await this.app.joinRoom(this.game?.id, this.code, this.nickname);
                         else await this.app.createRoom(this.game.id, this.nickname);
                     } catch (err) {
                         this.renderEntry(err.message);
@@ -140,7 +141,7 @@ class LobbyView {
         );
 
         this.panel.replaceChildren(
-            h("div", { class: "tabs", role: "tablist" }, tab("create", "New room"), tab("join", "Join a room")),
+            ...(this.game ? [h("div", { class: "tabs", role: "tablist" }, tab("create", "New room"), tab("join", "Join a room"))] : []),
             form,
             h(
                 "div",

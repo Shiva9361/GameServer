@@ -117,6 +117,15 @@ class App {
         this.show(new LobbyView(game, this));
     }
 
+    // joining without knowing the game, the server says which one it is
+    showJoin() {
+        document.title = "Join a room - Playloop";
+
+        this.step();
+
+        this.show(new LobbyView(null, this));
+    }
+
     async showGame(view) {
         const session = this.session;
 
@@ -241,7 +250,7 @@ class App {
 
         switch (message.type) {
             case "lobby":
-                if (!(this.current instanceof LobbyView)) this.showLobby(this.game());
+                if (!(this.current instanceof LobbyView) || this.current.game !== this.game()) this.showLobby(this.game());
 
                 this.current.render(message);
                 break;
@@ -303,18 +312,18 @@ class App {
     }
 
     async createRoom(gameID, nickname) {
-        this.enter(gameID, await this.api.createRoom(gameID, nickname));
+        this.enter(await this.api.createRoom(gameID, nickname));
     }
 
     async joinRoom(gameID, roomID, nickname) {
-        this.enter(gameID, await this.api.joinRoom(roomID, nickname, gameID));
+        this.enter(await this.api.joinRoom(roomID, nickname, gameID));
     }
 
     // the server cleans up the nickname and the room code, so use what it answers
-    enter(gameID, { roomID, playerID, nickname }) {
+    enter({ game, roomID, playerID, nickname }) {
         this.clearSession();
 
-        this.saveSession({ gameID, roomID, playerID, nickname });
+        this.saveSession({ gameID: game, roomID, playerID, nickname });
 
         this.connect();
     }

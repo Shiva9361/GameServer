@@ -31,8 +31,9 @@ function createRoom(game, nickname) {
     return post("/api/rooms", { nickname }, { game });
 }
 
+// without a game the room can be playing anything
 function joinRoom(roomID, nickname, game) {
-    return post(`/api/rooms/${encodeURIComponent(roomID)}`, { nickname, game });
+    return post(`/api/rooms/${encodeURIComponent(roomID)}`, game ? { nickname, game } : { nickname });
 }
 
 // connect opens a socket, onClose is called once with the close code, also when it never opened

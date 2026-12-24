@@ -120,6 +120,7 @@ test("the buttons of the forms are at the bottom, and below the fields when the 
     const page = await newPlayer(browser, contextOptions, []);
 
     const open = {
+        code: () => page.getByRole("button", { name: "Join with code" }).click(),
         game: async () => {
             await page.locator('[data-game="ludo"]').click();
             await page.getByRole("tab", { name: "Join a room" }).click();
