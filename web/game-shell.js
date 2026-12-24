@@ -11,7 +11,7 @@
 //   reasons                 what the reasons in the view mean, optional
 //   extra                   an element shown under the players, optional
 
-import { h } from "./dom.js";
+import { calm, h } from "./dom.js";
 import { wordmark } from "./hub.js";
 import { codeTiles } from "./lobby.js";
 
@@ -144,11 +144,25 @@ export class GameShell {
 
         this.draw(view, previous);
 
+        if (previous && this.wantsMe(view) && !this.wantsMe(previous)) this.buzz();
+
         this.renderPlayers();
 
         this.renderPanel();
 
         document.title = `${view.gameOver ? "Game over" : this.wantsMe(view) ? "Your turn" : this.game.name} - Playloop`;
+    }
+
+    // a short tap on phones that can, browsers only allow it after the page was touched
+    buzz() {
+        if (navigator.userActivation?.hasBeenActive && !calm()) navigator.vibrate?.(20);
+    }
+
+    // the back button of the phone, twice to leave like in other apps
+    back() {
+        this.leaveButton.click();
+
+        if (this.app.current === this) this.app.showToast("Press back again to give up and leave");
     }
 
     wantsMe(view) {
@@ -180,17 +194,21 @@ export class GameShell {
     renderPlayers() {
         this.players.replaceChildren(
             ...this.view.players.map((player) => {
-                const note = [player.nickname === this.me && "you", this.presenceNote(player.nickname)].filter(Boolean).join(", ");
+                const isMe = player.nickname === this.me;
+
+                const away = this.presenceNote(player.nickname);
+
+                const note = [isMe && "you", away].filter(Boolean).join(", ");
 
                 return h(
                     "li",
                     {
-                        class: `player${player.isCurrent ? " player--current" : ""}${player.left ? " player--left" : ""}`,
+                        class: `player${player.isCurrent ? " player--current" : ""}${player.left ? " player--left" : ""}${away ? " player--away" : ""}`,
                         "aria-current": player.isCurrent ? "true" : null,
                     },
                     this.marker?.(player, this.view),
-                    h("span", { class: "player__name" }, player.nickname),
-                    note && h("span", { class: "player__note" }, note),
+                    isMe ? h("span", { class: "player__name" }, h("span", { class: "player__long" }, player.nickname), h("span", { class: "player__short" }, "You")) : h("span", { class: "player__name" }, player.nickname),
+                    note && h("span", { class: `player__note${away ? "" : " player__note--you"}` }, note),
                     h("span", { class: "player__stat" }, this.stat?.(player, this.view) ?? ""),
                 );
             }),

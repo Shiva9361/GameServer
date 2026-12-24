@@ -75,34 +75,154 @@
 
 .cell--can { cursor: pointer; }
 
-@media (max-width: 860px) {
-    .game {
-        --board: min(100%, calc(100dvh - 200px));
-
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "panel" "stage" "players" "extra";
-        grid-template-rows: none;
-        gap: 12px;
-    }
-
-    .page--game { padding: 0 12px 24px; }
-
-    .topbar__game { padding-left: 0; border: 0; }
-
-    .page--game .wordmark { font-size: 0; gap: 0; }
-
-    .page--game .tile { width: 20px; height: 24px; font-size: 14px; }
-
-    .page--game .tiles { gap: 2px; }
-
-    .game__panel { padding: 12px 16px; gap: 8px; }
-
-    .status { font-size: 18px; line-height: 24px; }
-
-    .player { min-height: 40px; padding: 4px 12px; }
-}
-
 /* buttons that belong together, under the status */
 .btn-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 
 .hint { color: var(--text-2); }
+
+/* written twice next to a name, the short one is for phones */
+.player__short { display: none; }
+
+/* --- phones ---
+   The page is a screen that does not scroll: bar, players, board, and the panel at the bottom where a thumb is.
+   The stage takes what is left over and is a container, so a board can measure itself with cqw and cqh. */
+
+@media (max-width: 860px), (max-height: 500px) {
+    .page--game {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+        overflow: hidden;
+    }
+
+    .page--game .topbar { flex: none; height: 52px; padding: 0 8px; }
+
+    .page--game .wordmark, .page--game .tiles { display: none; }
+
+    .topbar__game { padding-left: 0; border: 0; color: var(--text); font: 600 20px/28px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar .btn { flex: none; }
+
+    .game { flex: 1; min-height: 0; gap: 8px; }
+
+    .game__stage {
+        --board: min(100cqw, 100cqh);
+
+        container: stage / size;
+        align-content: safe center;
+        padding: 4px 0;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    .game__panel { align-content: start; gap: 8px; padding: 12px 16px; }
+
+    .game__panel .btn { min-height: 48px; }
+
+    .game__panel--over { animation: page-in 0.25s var(--ease); }
+
+    .status { font-size: 18px; line-height: 24px; }
+
+    .hint { font-size: 14px; line-height: 20px; }
+
+    .result { font-size: 28px; line-height: 32px; }
+
+    /* the dice next to its button */
+    .game__panel:has(.dice) { grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; }
+
+    .game__panel:has(.dice) > :is(.status, .result, .result__reason) { grid-column: 1 / -1; }
+
+    .game__panel .dice-row { display: contents; }
+
+    .game__panel .dice { order: 2; width: 48px; height: 48px; }
+
+    .game__panel .dice-note { order: 1; grid-column: 1 / -1; min-height: 20px; font-size: 14px; line-height: 20px; }
+
+    .game__panel:has(.dice) > .btn { order: 3; }
+
+    .toast { bottom: auto; top: calc(60px + env(safe-area-inset-top)); width: max-content; }
+}
+
+@media (max-width: 860px) and (orientation: portrait) {
+    .game {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "players" "stage" "extra" "panel";
+        grid-template-rows: auto minmax(0, 1fr) auto auto;
+    }
+
+    /* the height stays the same from turn to turn, otherwise the board would move under the finger */
+    .game__panel { min-height: calc(var(--panel, 72px) + env(safe-area-inset-bottom)); margin: 0 -8px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+
+    .game__stage--ludo ~ .game__panel, .game__stage--snakes ~ .game__panel { --panel: 136px; }
+
+    .game__stage--uno ~ .game__panel { --panel: 128px; }
+
+    .game__stage--chess ~ .game__panel { --panel: 108px; }
+
+    .game__stage--battleship ~ .game__panel { --panel: 88px; }
+
+    .game__stage:is(.game__stage--lucky, .game__stage--gems) ~ .game__panel { --panel: 136px; }
+
+    .game__stage:is(.game__stage--temple, .game__stage--tilework) ~ .game__panel { --panel: 104px; }
+
+    .game__stage--realms ~ .game__panel { --panel: 160px; }
+
+    /* players are chips in one row, more than fit can be swiped */
+    .game__players { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+
+    .player {
+        display: grid;
+        flex: 1 0 0;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-content: center;
+        gap: 0 6px;
+        min-width: 80px;
+        min-height: 48px;
+        padding: 4px 8px;
+        background: var(--card);
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .player--current { background: var(--raised); border-color: var(--brass); }
+
+    .player--away { flex-shrink: 0; flex-basis: auto; }
+
+    .player__long { display: none; }
+
+    .player__short { display: inline; }
+
+    .player__name { grid-column: 2; }
+
+    .player > :first-child:not(.player__name) { grid-column: 1; }
+
+    .player > .player__name:first-child { grid-column: 1 / -1; }
+
+    .player__note, .player__stat { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 18px; white-space: nowrap; }
+
+    .player__note--you, .player--away .player__stat { display: none; }
+
+    .player .dot { width: 12px; height: 12px; }
+
+    .player > :is(img, .c4-disc, .ck-piece, .rv-marker) { width: 20px; height: 20px; }
+}
+
+@media (max-width: 860px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+    .page--game .topbar { height: 44px; }
+
+    .page--game .topbar .btn { min-height: 36px; }
+
+    .game {
+        grid-template-columns: minmax(0, 1fr) 264px;
+        grid-template-areas: "stage players" "stage extra" "stage panel";
+        grid-template-rows: minmax(0, 1fr) auto auto;
+        gap: 8px 16px;
+        padding-bottom: 8px;
+    }
+
+    .game__players { overflow-y: auto; scrollbar-width: none; }
+
+    .player { min-height: 32px; padding: 4px 12px; }
+}
