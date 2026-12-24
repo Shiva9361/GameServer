@@ -51,11 +51,23 @@
 
 .bs-ready { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
 
-@media (max-width: 860px) {
-    .bs { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; width: min(100%, calc(100dvh - 200px)); }
+@media (max-width: 860px), (max-height: 500px) {
+    .bs { gap: 12px; width: min(100cqw, calc((100cqh - 28px) * 1.6)); }
 
-    .bs-sea { width: 100%; }
+    .bs--placing { width: min(100cqw, calc(100cqh - 28px)); }
+
+    .bs-title { margin-bottom: 4px; }
+
+    .bs-note { font-size: 14px; line-height: 20px; }
+}
+
+@media (max-width: 860px) and (orientation: portrait) {
+    .bs:not(.bs--placing) { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; width: 100cqw; }
+
+    .bs:not(.bs--placing) .bs-sea:first-child { width: min(100cqw, max(64cqw, 100cqh - 166px)); }
 
     /* the own fleet is only for looking at */
-    .bs:not(.bs--placing) .bs-sea:last-child { width: 60%; }
+    .bs:not(.bs--placing) .bs-sea:last-child { display: flex; align-items: center; gap: 12px; }
+
+    .bs:not(.bs--placing) .bs-sea:last-child .bs-water { width: 130px; }
 }
