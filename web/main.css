@@ -48,6 +48,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* phones make text bigger on their own when they think a page is made for a desktop */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+
 [hidden] { display: none !important; }
 
 body {
@@ -68,7 +71,14 @@ img, svg { display: block; }
 
 button, input { font: inherit; color: inherit; }
 
-button { cursor: pointer; touch-action: manipulation; }
+button { cursor: pointer; }
+
+/* two quick taps are two moves and not a zoom, two fingers still zoom */
+body { touch-action: manipulation; }
+
+button, .page--game, .tiles { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+img { -webkit-user-drag: none; }
 
 button:disabled { cursor: default; }
 
@@ -234,13 +244,18 @@ button:disabled { cursor: default; }
 .box__tagline { grid-column: 1 / -1; color: var(--text-2); }
 
 @media (max-width: 720px) {
-    .page { padding: 0 16px 40px; }
+    .page { padding: 0 max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); animation: page-in 0.2s var(--ease); }
 
     .topbar { height: 56px; gap: 12px; }
 
-    .hero { padding: 24px 0; }
+    /* stays while the games scroll by, like the bar of an app */
+    .page--hub .topbar { position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: 0 16px; background: var(--page); }
 
-    .hero__subtitle { font-size: 16px; line-height: 24px; }
+    .hero { padding: 8px 0 20px; }
+
+    .hero__title { font-size: 28px; line-height: 32px; }
+
+    .hero__subtitle { margin-top: 4px; font-size: 15px; line-height: 22px; }
 
     /* two boxes next to each other, nine full width covers would be a long scroll */
     .shelf { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -251,6 +266,8 @@ button:disabled { cursor: default; }
 
     .box__tagline { display: none; }
 }
+
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

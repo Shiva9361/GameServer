@@ -20,7 +20,7 @@ class HubView {
         root.replaceChildren(
             h(
                 "div",
-                { class: "page" },
+                { class: "page page--hub" },
                 h("header", { class: "topbar" }, wordmark()),
                 h(
                     "section",

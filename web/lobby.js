@@ -29,7 +29,7 @@ class LobbyView {
         root.replaceChildren(
             h(
                 "div",
-                { class: "page" },
+                { class: "page page--room" },
                 h("header", { class: "topbar" }, wordmark()),
                 h(
                     "div",
@@ -48,6 +48,19 @@ class LobbyView {
 
         // with a session the server is about to send the lobby
         if (!this.app.session) this.renderEntry();
+    }
+
+    // the back button of the phone, a seat is only given up at the second press
+    back() {
+        if (Date.now() - (this.backAt ?? 0) < 3000) {
+            this.app.leave();
+
+            return;
+        }
+
+        this.backAt = Date.now();
+
+        this.app.showToast("Press back again to leave the room");
     }
 
     renderEntry(error) {
@@ -131,6 +144,9 @@ class LobbyView {
             form,
             h("button", { class: "btn btn--quiet btn--wide", onclick: () => this.app.showHub() }, "Back to games"),
         );
+
+        // on a phone this would open the keyboard over half of the screen
+        if (matchMedia("(pointer: coarse)").matches) return;
 
         if (nickname.value && joining) code.focus();
         else nickname.focus();

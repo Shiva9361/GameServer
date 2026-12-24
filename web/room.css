@@ -94,6 +94,32 @@
 
     .lobby__tagline { align-self: start; font-size: 14px; line-height: 20px; }
 
+    /* the panel is a sheet down to the bottom edge, with the buttons where a thumb is */
+    .page--room { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 0; }
+
+    .page--room .lobby { flex: 1; grid-template-rows: auto 1fr; width: 100%; }
+
+    .panel { align-self: stretch; align-content: start; margin: 0 -16px; padding: 20px 16px 0; border-radius: 20px 20px 0 0; }
+
+    .panel:has(.lobby__actions) { grid-template-rows: auto auto 1fr auto; }
+
+    .panel:not(:has(.lobby__actions)) { padding-bottom: 16px; }
+
+    .lobby__actions { position: sticky; bottom: 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--card); }
+
+    .panel .btn--wide { min-height: 48px; }
+
+    .code .tile { width: 32px; height: 40px; font-size: 22px; }
+}
+
+/* a phone on its side */
+@media (max-height: 500px) and (min-width: 721px) {
+    .lobby { align-items: start; gap: 24px; padding-top: 0; }
+
+    .lobby__title { margin-top: 12px; font-size: 28px; line-height: 32px; }
+
+    .lobby__cover { max-height: 45dvh; object-fit: cover; }
+
     .panel { padding: 16px; }
 
     .code .tile { width: 32px; height: 40px; font-size: 22px; }
