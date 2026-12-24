@@ -12,9 +12,14 @@ import (
 	"github.com/Shiva9361/GameServer/games/chess"
 	"github.com/Shiva9361/GameServer/games/connect4"
 	"github.com/Shiva9361/GameServer/games/dotsboxes"
+	"github.com/Shiva9361/GameServer/games/gems"
+	"github.com/Shiva9361/GameServer/games/lucky"
 	"github.com/Shiva9361/GameServer/games/ludo"
+	"github.com/Shiva9361/GameServer/games/realms"
 	"github.com/Shiva9361/GameServer/games/reversi"
 	"github.com/Shiva9361/GameServer/games/snakes"
+	"github.com/Shiva9361/GameServer/games/temple"
+	"github.com/Shiva9361/GameServer/games/tilework"
 	"github.com/Shiva9361/GameServer/games/uno"
 	"github.com/Shiva9361/GameServer/gameserver"
 	"github.com/Shiva9361/GameServer/internal/gametest"
@@ -29,6 +34,11 @@ var all = map[string]gameserver.GameFactory{
 	"reversi":    func() gameserver.Game { return reversi.NewGame() },
 	"battleship": func() gameserver.Game { return battleship.NewGame() },
 	"snakes":     func() gameserver.Game { return snakes.NewGame() },
+	"lucky":      func() gameserver.Game { return lucky.NewGame() },
+	"tilework":   func() gameserver.Game { return tilework.NewGame() },
+	"realms":     func() gameserver.Game { return realms.NewGame() },
+	"gems":       func() gameserver.Game { return gems.NewGame() },
+	"temple":     func() gameserver.Game { return temple.NewGame() },
 	"dotsboxes":  func() gameserver.Game { return dotsboxes.NewGame() },
 }
 
@@ -198,11 +208,14 @@ func TestStrangersCannotPlay(t *testing.T) {
 // FuzzHandle sends whatever a hostile client could send. A game may refuse it but never panic,
 // and a refused command must leave the game as it was
 func FuzzHandle(f *testing.F) {
-	kinds := []string{"roll", "move", "play", "draw", "pass", "drop", "place", "fire", "resign", "offerDraw", "acceptDraw", ""}
+	kinds := []string{"roll", "move", "play", "draw", "pass", "drop", "place", "fire", "resign", "offerDraw", "acceptDraw", "",
+		"take", "reserve", "buy", "return", "pick", "discard", "hit", "stay", "target", "deal"}
 	for i, payload := range []string{
 		``, `null`, `{}`, `[]`, `"x"`, `{"piece":-1}`, `{"piece":4}`, `{"column":99}`, `{"card":-5,"color":"wild"}`,
 		`{"from":"z9","to":""}`, `{"from":{"row":-1,"col":9},"to":{"row":8,"col":-3}}`, `{"row":9223372036854775807,"col":-9223372036854775808}`,
 		`{"vertical":true,"row":5,"col":6}`, `{"ships":[{"row":9223372036854775807,"col":0,"vertical":true},{},{},{},{}]}`, `{"ships":[]}`,
+		`{"source":-9223372036854775808,"color":9,"line":5}`, `{"source":0,"color":0,"line":-2}`, `{"colors":[0,1,2]}`, `{"colors":[9223372036854775807]}`,
+		`{"card":9223372036854775807,"level":-7}`, `{"slot":-1}`, `{"slot":2}`, `{"row":4,"col":5,"dir":9223372036854775807}`, `{"seat":-1}`, `{"seat":1}`, `{}`,
 	} {
 		f.Add(uint8(i%len(kinds)), []byte(payload), int64(i))
 	}
