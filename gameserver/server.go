@@ -23,12 +23,14 @@ type CreateRoomRequest struct {
 }
 
 type CreateRoomResponse struct {
+	Game     string   `json:"game"`
 	RoomID   RoomID   `json:"roomID"`
 	PlayerID PlayerID `json:"playerID"`
 	Nickname string   `json:"nickname"`
 }
 
 type JoinRoomResponse struct {
+	Game     string   `json:"game"`
 	RoomID   RoomID   `json:"roomID"`
 	PlayerID PlayerID `json:"playerID"`
 	Nickname string   `json:"nickname"`
@@ -155,7 +157,7 @@ func (s *Server) CreateRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, CreateRoomResponse{RoomID: room.id, PlayerID: host.id, Nickname: host.nickname})
+	writeJSON(w, CreateRoomResponse{Game: room.gameID, RoomID: room.id, PlayerID: host.id, Nickname: host.nickname})
 }
 
 // openRoom starts an empty room under a free id, nil when the server has too many rooms
@@ -198,7 +200,7 @@ func (s *Server) JoinRoom(w http.ResponseWriter, r *http.Request) {
 
 	switch err := room.join(guest); err {
 	case nil:
-		writeJSON(w, JoinRoomResponse{RoomID: room.id, PlayerID: guest.id, Nickname: guest.nickname})
+		writeJSON(w, JoinRoomResponse{Game: room.gameID, RoomID: room.id, PlayerID: guest.id, Nickname: guest.nickname})
 	case errRoomGone:
 		http.Error(w, err.Error(), http.StatusNotFound)
 	default:

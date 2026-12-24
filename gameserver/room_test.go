@@ -335,6 +335,9 @@ func TestRefusals(t *testing.T) {
 	if created.Nickname != "alice" {
 		t.Errorf("the nickname should be trimmed, got %q", created.Nickname)
 	}
+	if created.Game != "short" {
+		t.Errorf("the answer should name the game, got %q", created.Game)
+	}
 	room := string(created.RoomID)
 
 	tests := []struct {
@@ -358,6 +361,11 @@ func TestRefusals(t *testing.T) {
 		if status, body := s.request(tt.path, tt.body); status != tt.status {
 			t.Errorf("%s: expected %d, got %d %s", tt.name, tt.status, status, body)
 		}
+	}
+
+	other := s.create("count", "alice")
+	if status, joined, body := s.tryJoin(other.RoomID, "bob"); status != 200 || joined.Game != "count" {
+		t.Errorf("a code alone should be enough to find the game: %d %s", status, body)
 	}
 
 	started, _, _ := s.started("count", "alice", "bob")
