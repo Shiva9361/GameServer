@@ -99,17 +99,18 @@
 
     .page--room .lobby { flex: 1; grid-template-rows: auto 1fr; width: 100%; }
 
-    .panel { align-self: stretch; align-content: start; margin: 0 -16px; padding: 20px 16px 0; border-radius: 20px 20px 0 0; }
+    .panel { display: flex; flex-direction: column; align-self: stretch; margin: 0 -16px; padding: 20px 16px 0; border-radius: 20px 20px 0 0; }
 
-    .panel:has(.lobby__actions) { grid-template-rows: auto auto 1fr auto; }
-
-    .panel:not(:has(.lobby__actions)) { padding-bottom: 16px; }
-
-    .lobby__actions { position: sticky; bottom: 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--card); }
+    .lobby__actions { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--card); }
 
     .panel .btn--wide { min-height: 48px; }
 
     .code .tile { width: 32px; height: 40px; font-size: 22px; }
+}
+
+/* with the keyboard open there is no room for buttons on top of the fields */
+@media (max-width: 720px) and (max-height: 460px) {
+    .panel:has(.form) .lobby__actions { position: static; }
 }
 
 /* a phone on its side */

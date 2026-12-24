@@ -116,6 +116,36 @@ test("the room fits however the phone is held", async ({ browser, contextOptions
     await expect(page.getByRole("button", { name: "Start game" })).toBeInViewport({ ratio: 1 });
 });
 
+test("the buttons of the forms are at the bottom, and below the fields when the keyboard is open", async ({ browser, contextOptions }) => {
+    const page = await newPlayer(browser, contextOptions, []);
+
+    const open = {
+        game: async () => {
+            await page.locator('[data-game="ludo"]').click();
+            await page.getByRole("tab", { name: "Join a room" }).click();
+        },
+    };
+
+    for (const [name, go] of Object.entries(open)) {
+        await page.setViewportSize({ width: 360, height: 616 });
+        await page.goto("/");
+        await go();
+        await page.waitForTimeout(400); // the screen slides in
+
+        const back = await page.getByRole("button", { name: "Back to games" }).boundingBox();
+
+        expect(back.y + back.height, name).toBeGreaterThan(616 - 24);
+        expect(back.y + back.height, name).toBeLessThan(617);
+
+        await page.setViewportSize({ width: 360, height: 330 });
+
+        const field = await page.getByLabel("Room code").boundingBox();
+        const join = await page.getByRole("button", { name: "Join room" }).boundingBox();
+
+        expect(join.y, name).toBeGreaterThanOrEqual(field.y + field.height);
+    }
+});
+
 test("the back button goes to the list and does not give up a game by accident", async ({ browser, contextOptions }) => {
     const [one, two] = await startGame(browser, contextOptions, "reversi", 2, []);
 

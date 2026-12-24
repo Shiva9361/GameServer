@@ -103,11 +103,12 @@ class LobbyView {
             value: this.code ?? "",
         });
 
-        const submit = h("button", { class: "btn btn--primary btn--wide", type: "submit" }, joining ? "Join room" : "Create room");
+        const submit = h("button", { class: "btn btn--primary btn--wide", type: "submit", form: "entry" }, joining ? "Join room" : "Create room");
 
         const form = h(
             "form",
             {
+                id: "entry",
                 class: "form",
                 onsubmit: async (event) => {
                     event.preventDefault();
@@ -136,13 +137,17 @@ class LobbyView {
             h("label", { class: "field" }, h("span", { class: "field__label" }, "Nickname"), nickname),
             joining && h("label", { class: "field" }, h("span", { class: "field__label" }, "Room code"), code),
             error && h("p", { class: "form__error", role: "alert" }, error),
-            submit,
         );
 
         this.panel.replaceChildren(
             h("div", { class: "tabs", role: "tablist" }, tab("create", "New room"), tab("join", "Join a room")),
             form,
-            h("button", { class: "btn btn--quiet btn--wide", onclick: () => this.app.showHub() }, "Back to games"),
+            h(
+                "div",
+                { class: "lobby__actions" },
+                submit,
+                h("button", { class: "btn btn--quiet btn--wide", onclick: () => this.app.showHub() }, "Back to games"),
+            ),
         );
 
         // on a phone this would open the keyboard over half of the screen
