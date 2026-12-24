@@ -2,7 +2,7 @@
 
 import { h } from "./dom.js";
 import { playerCount, wordmark } from "./hub.js";
-import { copyText } from "./share.js";
+import { canShare, copyText, roomLink, shareLink } from "./share.js";
 
 const NICKNAME_KEY = "nickname";
 
@@ -17,9 +17,10 @@ export function codeTiles(code) {
 
 class LobbyView {
     // without a game this is only the form to join a room, whatever it is playing
-    constructor(game, app) {
+    constructor(game, app, code) {
         this.game = game;
         this.app = app;
+        this.code = code;
         this.mode = game ? "create" : "join";
     }
 
@@ -155,7 +156,7 @@ class LobbyView {
         // on a phone this would open the keyboard over half of the screen
         if (matchMedia("(pointer: coarse)").matches) return;
 
-        if (nickname.value && joining) code.focus();
+        if (nickname.value && joining && !code.value) code.focus();
         else nickname.focus();
     }
 
@@ -202,12 +203,28 @@ class LobbyView {
             "Copy",
         );
 
+        const share = h(
+            "button",
+            {
+                class: "btn btn--wide",
+                onclick: async () => {
+                    const url = roomLink(view.roomID);
+
+                    if (canShare() && (await shareLink("Playloop", `Join me for ${this.game.name}, the room code is ${view.roomID}`, url))) return;
+
+                    this.app.showToast((await copyText(url)) ? "Link copied, send it to your friends" : "The link could not be copied");
+                },
+            },
+            canShare() ? "Share link" : "Copy link",
+        );
+
         this.panel.replaceChildren(
             h(
                 "div",
                 { class: "code" },
                 h("p", { class: "code__label" }, "Room code"),
                 h("div", { class: "code__row" }, codeTiles(view.roomID), copy),
+                share,
             ),
             h("ul", { class: "seats", "aria-label": "Players" }, seats),
             h("p", { class: "lobby__status", role: "status" }, status),

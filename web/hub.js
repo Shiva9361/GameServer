@@ -31,7 +31,7 @@ class HubView {
                     "section",
                     { class: "hero" },
                     h("h1", { class: "hero__title" }, "What are we playing tonight?"),
-                    h("p", { class: "hero__subtitle" }, "Pick a game, open a room and read the code out to your friends"),
+                    h("p", { class: "hero__subtitle" }, "Pick a game, open a room and send your friends the link"),
                 ),
                 h(
                     "section",

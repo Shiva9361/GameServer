@@ -272,3 +272,68 @@ test("a wrong code keeps the form, back goes to the games", async ({ browser, co
     await page.goBack();
     await expect(page.locator(".box")).toHaveCount(14);
 });
+
+// how: the share menu of a phone, the clipboard, or neither of them like on a plain http address
+for (const how of ["share", "clipboard", "plain"]) {
+    test(`the link into the room, ${how}`, async ({ browser, contextOptions }) => {
+        const host = await newPlayer(browser, contextOptions, errors);
+        const guest = await newPlayer(browser, contextOptions, errors);
+
+        await host.addInitScript((how) => {
+            const set = (name, value) => Object.defineProperty(navigator, name, { value, configurable: true });
+
+            set("share", how === "share" ? async (data) => { window.sent = data.url; } : undefined);
+            set("clipboard", how === "clipboard" ? { writeText: async (text) => { window.sent = text; } } : undefined);
+
+            document.addEventListener("copy", () => { window.sent = document.activeElement.value; });
+        }, how);
+
+        await enter(host, "chess", "Maya");
+
+        const code = await roomCode(host);
+
+        await host.getByRole("button", { name: how === "share" ? "Share link" : "Copy link" }).click();
+        if (how !== "share") await expect(host.locator("#toast")).toHaveText("Link copied, send it to your friends");
+
+        const link = await host.evaluate(() => window.sent);
+
+        expect(new URL(link).search).toBe(`?room=${code}`);
+
+        await guest.goto(link);
+        await expect(guest.getByLabel("Room code")).toHaveValue(code);
+        await guest.getByLabel("Nickname").fill("Kofi");
+        await guest.getByRole("button", { name: "Join room" }).click();
+        await expect(guest.locator(".lobby__title")).toHaveText("Chess");
+
+        // a refresh keeps the seat and does not ask again
+        await guest.reload();
+        await expect(guest.locator(".seat:not(.seat--open)")).toHaveText(["Mayahost", "Kofiyou"]);
+        expect(new URL(guest.url()).search).toBe("");
+
+        expect(errors).toEqual([]);
+    });
+}
+
+test("a link does not take away a seat, it waits until the player leaves", async ({ browser, contextOptions }) => {
+    const host = await newPlayer(browser, contextOptions, errors);
+    const guest = await newPlayer(browser, contextOptions, errors);
+
+    await enter(host, "chess", "Maya");
+    await enter(guest, "ludo", "Kofi");
+
+    const code = await roomCode(host);
+
+    await guest.goto(`/?room=${code}`);
+    await expect(guest.locator(".lobby__title")).toHaveText("Ludo");
+    await guest.getByRole("button", { name: "Leave room" }).click();
+    await expect(guest.getByLabel("Room code")).toHaveValue(code);
+
+    await guest.goBack();
+    await expect(guest.locator(".box")).toHaveCount(14);
+
+    // something that is no code is ignored
+    await guest.goto("/?room=<b>nope");
+    await expect(guest.locator(".box")).toHaveCount(14);
+
+    expect(errors).toEqual([]);
+});

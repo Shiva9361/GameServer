@@ -4,6 +4,7 @@ import { CLOSE } from "./api.js";
 import { h, sentence } from "./dom.js";
 import { HubView } from "./hub.js";
 import { LobbyView } from "./lobby.js";
+import { linkedRoom } from "./share.js";
 
 const SESSION_KEY = "session";
 
@@ -28,6 +29,11 @@ class App {
 
         this.attempts = 0;
         this.retryTimer = null;
+
+        // the room of a shared link, it leaves the address so that a refresh does not ask again
+        this.invite = linkedRoom();
+
+        if (location.search) history.replaceState(history.state, "", location.pathname);
 
         this.banner = document.getElementById("banner");
         this.toast = document.getElementById("toast");
@@ -55,6 +61,9 @@ class App {
         this.session = this.loadSession();
 
         if (this.session && this.games.some((game) => game.id === this.session.gameID)) {
+            // a seat that is already taken comes first, the invitation is shown after leaving it
+            if (this.invite === this.session.roomID) this.invite = null;
+
             // the first message says whether this is a lobby or a running game
             this.connect();
         } else {
@@ -98,6 +107,14 @@ class App {
     }
 
     showHub() {
+        if (this.invite) {
+            this.showJoin(this.invite);
+
+            this.invite = null;
+
+            return;
+        }
+
         document.title = "Playloop";
 
         if (history.state?.inside) {
@@ -118,12 +135,12 @@ class App {
     }
 
     // joining without knowing the game, the server says which one it is
-    showJoin() {
+    showJoin(code) {
         document.title = "Join a room - Playloop";
 
         this.step();
 
-        this.show(new LobbyView(null, this));
+        this.show(new LobbyView(null, this, code));
     }
 
     async showGame(view) {
