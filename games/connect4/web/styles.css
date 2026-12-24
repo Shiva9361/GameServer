@@ -45,6 +45,6 @@
 
 @keyframes c4-drop { from { transform: translateY(calc(var(--fall) * -125%)); } }
 
-@media (max-width: 860px) {
-    .c4-board { width: min(100%, calc(100dvh - 220px)); }
+@media (max-width: 860px), (max-height: 500px) {
+    .c4-board { width: var(--board); }
 }

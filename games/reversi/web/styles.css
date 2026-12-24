@@ -21,3 +21,5 @@
 .rv-marker { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #211f1c; border: 2px solid #5a544a; }
 
 .rv-marker--light { background: var(--ivory); border-color: var(--ivory-edge); }
+
+@media (max-width: 860px), (max-height: 500px) { .rv-board { padding: 6px; border-radius: var(--radius-m); } }

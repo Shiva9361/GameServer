@@ -42,8 +42,13 @@
 
 .ch-moves__number { color: var(--text-3); }
 
-@media (max-width: 860px) {
-    .ch-moves { max-height: 160px; }
+@media (max-width: 860px), (max-height: 500px) {
+    /* one line that is swiped, the newest move is always in sight */
+    .ch-moves { display: flex; min-height: 24px; overflow: auto hidden; scrollbar-width: none; font-size: 14px; }
+
+    .ch-moves li { display: flex; flex: none; gap: 6px; padding: 0 8px; }
+
+    .ch-marker { width: 20px; height: 20px; }
 
     .ch-promotion__choice { width: 60px; }
 }

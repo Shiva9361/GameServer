@@ -3,8 +3,8 @@
     --dot: clamp(12px, 2.4vw, 18px);
 
     display: grid;
-    grid-template-columns: repeat(5, var(--dot) 1fr) var(--dot);
-    grid-template-rows: repeat(5, var(--dot) 1fr) var(--dot);
+    grid-template-columns: repeat(5, var(--dot) minmax(0, 1fr)) var(--dot);
+    grid-template-rows: repeat(5, var(--dot) minmax(0, 1fr)) var(--dot);
     width: var(--board);
     aspect-ratio: 1;
     padding: 5%;
@@ -42,3 +42,5 @@
 .db-box--taken { background: var(--owner); margin: 4px; animation: db-fill 0.25s var(--ease); }
 
 @keyframes db-fill { from { opacity: 0; transform: scale(0.9); } }
+
+@media (max-width: 860px), (max-height: 500px) { .db-box { font-size: min(7cqw, 7cqh); } }

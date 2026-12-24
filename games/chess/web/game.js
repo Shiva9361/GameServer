@@ -40,7 +40,7 @@ export class GameView extends GameShell {
 
         this.extra.replaceChildren(...rows);
 
-        this.extra.scrollTop = this.extra.scrollHeight;
+        this.extra.scrollTo(this.extra.scrollWidth, this.extra.scrollHeight);
     }
 
     marker(player) {

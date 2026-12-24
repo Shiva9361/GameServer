@@ -43,3 +43,5 @@
 .dice { flex: none; width: 56px; height: 56px; }
 
 .dice-note { color: var(--text-2); }
+
+@media (max-width: 860px), (max-height: 500px) { .ludo-board { --board: min(100cqw - 8px, 100cqh - 8px); overflow-clip-margin: 4px; } }
