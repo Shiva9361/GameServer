@@ -100,16 +100,20 @@
 
 .uno-note { min-height: 44px; color: var(--text-2); }
 
-@media (max-width: 860px) {
-    .uno { min-height: 0; gap: 8px; }
+@media (max-width: 860px), (max-height: 500px) {
+    .uno { gap: 0; min-height: 100cqh; }
 
-    .uno-table { gap: 16px; padding: 20px 12px; min-height: 200px; }
+    .uno-table { gap: 20px; padding: 16px 12px; }
 
-    .uno-table > .uno-pile, .uno-discard { --card-w: 80px; }
+    .uno-table > .uno-pile, .uno-discard { --card-w: clamp(56px, min(27cqw, 24cqh), 128px); }
 
     .uno-info { width: 96px; }
 
     .uno-colour { font-size: 17px; line-height: 24px; }
 
-    .uno-note { min-height: 22px; }
+    .uno-hand { --card-w: clamp(52px, min(21cqw, 20cqh), 96px); padding: 24px 8px 4px; scrollbar-width: none; }
+
+    .uno-note { min-height: 20px; font-size: 14px; line-height: 20px; }
+
+    .uno-card--playable:active { transform: translateY(-24px); }
 }

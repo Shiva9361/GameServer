@@ -129,7 +129,7 @@ export class Table {
 
         const width = cards[0].offsetWidth;
 
-        const available = this.hand.clientWidth - 32 - width;
+        const available = this.hand.clientWidth - 2 * parseFloat(getComputedStyle(this.hand).paddingLeft) - width;
 
         const step = Math.max(width * 0.32, Math.min(available / (cards.length - 1), width + 8));
 
