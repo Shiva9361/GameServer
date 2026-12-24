@@ -40,25 +40,36 @@
 
 .tp-card--on, .tp-card--choice { border-color: var(--brass); background: #ffe9b0; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px) and (orientation: portrait) {
     .tp { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "theirs" "board" "mine"; gap: 8px; }
 
-    .tp-board { padding: 8px; }
+    .tp-board { justify-self: center; width: min(100cqw, 100cqh - 128px); padding: 6px; }
 
     /* the next card stands with the own ones, that is where it goes */
-    .tp-hand--mine { grid-template-columns: repeat(3, 1fr); }
+    .tp-hand--mine, .tp-hand--theirs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-    .tp-hand--theirs { grid-template-columns: repeat(3, 1fr); }
+    .tp-hand--spare { grid-area: mine; justify-self: end; position: relative; width: calc((100% - 16px) / 3); grid-template-columns: minmax(0, 1fr); }
 
-    .tp-hand--spare { grid-area: mine; justify-self: end; align-self: start; width: calc((100% - 16px) / 3); grid-template-columns: 1fr; position: relative; }
+    .tp-spare__label { position: absolute; z-index: 1; left: 8px; top: 8px; color: #6b5d45; font-size: 12px; line-height: 14px; }
 
-    .tp-spare__label { position: absolute; bottom: -18px; font-size: 12px; line-height: 16px; }
+    .tp-hand--spare .tp-card__name { padding-top: 16px; }
 
-    .tp { padding-bottom: 16px; }
+    /* the name next to the squares, so that the board gets the height */
+    .tp-card { grid-template-columns: minmax(0, 1fr) 46px; align-items: center; height: 56px; padding: 3px 4px 3px 6px; text-align: left; }
 
-    .tp-card { padding: 4px 4px 6px; }
+    .tp-card__name { justify-self: start; font-size: 14px; line-height: 18px; }
+}
 
-    .tp-card__name { font-size: 14px; line-height: 18px; }
+@media (max-width: 860px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+    .tp { grid-template-columns: 148px min(100cqw - 160px, 100cqh); gap: 4px 12px; }
 
-    .tp-card__steps { max-width: 64px; }
+    .tp-board { padding: 6px; }
+
+    .tp-hand--spare { grid-template-columns: 70px; gap: 0; }
+
+    .tp-card { padding: 2px 4px 4px; gap: 2px; }
+
+    .tp-card__name { font-size: 13px; line-height: 16px; }
+
+    .tp-card__steps { max-width: 48px; }
 }

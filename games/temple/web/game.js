@@ -114,6 +114,6 @@ export class GameView extends GameShell {
     controls(view) {
         if (view.gameOver) return [];
 
-        return [h("p", { class: "hint" }, "Capture the master, or walk yours into the other temple. The card you use goes to the other side")];
+        return [h("p", { class: "hint" }, "Capture the master or walk yours into the other temple")];
     }
 }
